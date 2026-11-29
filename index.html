@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fa">
+<meta name="description" content="输入二维或三维矩阵与向量，用几何动画理解旋转、行倍乘缩放与剪切。无需安装，离线可用。">
+<title>向量之间 · 线性代数几何实验室</title>
+<style>
+:root{--text-scale:1.2;--bg:#f5f7fa;--ink:#182a35;--muted:#7b8794;--line:#e7ecf0;--green:#087f72;--mono:Consolas,"Cascadia Code",monospace;--sans:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:calc(14px * var(--text-scale,1.2));line-height:1.6}
+button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit;transition:background .18s,border-color .18s,box-shadow .18s}
+button,input,select{outline:none}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #59b8a9;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.topbar{height:78px;border-bottom:1px solid var(--line);background:#ffffffd9}
+.topbar-inner{max-width:1440px;height:100%;padding:0 42px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;background:var(--green);border-radius:12px;color:white;box-shadow:0 4px 10px #087f7220}
+.brand-name{font-size:calc(17px * var(--text-scale,1.2));font-weight:750;letter-spacing:2px;line-height:1.5}.brand-en{font-size:calc(9px * var(--text-scale,1.2));letter-spacing:2.1px;color:var(--muted);font-weight:600}
+.header-right{display:flex;gap:25px;align-items:center}.header-note{font-size:calc(12px * var(--text-scale,1.2));color:var(--muted)}.draft-badge{font-size:calc(11px * var(--text-scale,1.2));padding:5px 11px;background:#eef2f5;border:1px solid #e3e9ee;border-radius:30px;color:#667784;letter-spacing:.4px}
+main{max-width:1440px;margin:auto;padding:33px 42px 28px}.intro{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-bottom:25px}
+.eyebrow{font-size:calc(10px * var(--text-scale,1.2));font-weight:700;letter-spacing:2.5px;color:var(--green);margin:0 0 8px;display:flex;gap:8px;align-items:center}.eyebrow:before{content:"";height:5px;width:5px;background:var(--green);border-radius:50%}
+h1{font-size:calc(32px * var(--text-scale,1.2));font-weight:750;line-height:1.4;letter-spacing:-1px;margin:0 0 9px}h1 span{color:var(--green)}.intro p{margin:0;color:#7b8791;font-size:calc(12px * var(--text-scale,1.2))}
+.intro-formula{display:flex;align-items:center;gap:15px;padding:16px 22px;background:#edf2f3;border:1px solid #e3e9eb;border-radius:14px;white-space:nowrap}.intro-formula .equation{font:italic calc(27px * var(--text-scale,1.2)) Georgia,serif;color:#41675f}.intro-formula .caption{font-size:calc(10px * var(--text-scale,1.2));line-height:1.9;color:#7a8d8a;border-left:1px solid #d8e1de;padding-left:16px}
+.lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:22px}.lesson{position:relative;text-align:left;border:1px solid var(--line);background:white;border-radius:13px;padding:17px 18px;display:flex;align-items:center;gap:13px;min-height:93px}
+.lesson:hover{border-color:#a8cfc5;box-shadow:0 4px 15px #183a2d08}.lesson[aria-pressed="true"]{border-color:#68afa2;background:#f1faf6;box-shadow:0 0 0 1px #68afa21a}
+.lesson-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:11px;background:#eff6f3;color:var(--green)}.lesson[data-lesson="scale"] .lesson-icon{color:#5881bb;background:#eef3fb}.lesson[data-lesson="shear"] .lesson-icon{color:#b78d47;background:#fbf6eb}
+.lesson-title{font-size:calc(14px * var(--text-scale,1.2));font-weight:700;display:flex;align-items:center;gap:9px}.lesson-en{font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#9aa4ad}.lesson-description{font-size:calc(10px * var(--text-scale,1.2));color:#88959e;display:block;margin-top:3px}.lesson-check{display:none;position:absolute;right:12px;top:10px;font-size:calc(12px * var(--text-scale,1.2));color:var(--green)}.lesson[aria-pressed="true"] .lesson-check{display:block}
+.workspace{border:1px solid #e0e7ec;border-radius:17px;background:white;box-shadow:0 12px 40px #243e5010;overflow:hidden}.workspace-head{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line)}
+.workspace-title{display:flex;align-items:center;gap:10px;font-weight:650;font-size:calc(13px * var(--text-scale,1.2))}.small-square{width:8px;height:8px;border-radius:2px;background:var(--green)}.workspace-title small{font-size:calc(10px * var(--text-scale,1.2));color:#9aa6ae;font-weight:400;margin-left:5px}
+.workspace-tools{display:flex;gap:17px;align-items:center}.autosave{display:flex;gap:6px;align-items:center;font-size:calc(10px * var(--text-scale,1.2));color:#8c9a9e}.status-dot{width:5px;height:5px;background:#59a38e;border-radius:50%;display:inline-block}
+.segmented{display:flex;gap:3px;background:#f0f3f6;border:1px solid #edf0f3;padding:3px;border-radius:8px}.segmented button{border:0;background:transparent;padding:5px 13px;border-radius:5px;font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#83909c}.segmented button[aria-pressed="true"]{background:white;color:var(--green);box-shadow:0 1px 4px #24455b15;font-weight:700}
+.workspace-body{display:grid;grid-template-columns:minmax(0,1fr) 326px}.visual-column{min-width:0;display:flex;flex-direction:column}
+.stage{position:relative;height:474px;min-height:474px;flex:1 0 474px;isolation:isolate;background:radial-gradient(ellipse at 65% 30%,#eff8f25e,transparent 65%),#fcfdfd;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage-top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none}.space-pill{padding:6px 10px;border:1px solid #e4ebed;background:#ffffffeb;border-radius:7px;display:flex;gap:8px;align-items:center;font-size:calc(10px * var(--text-scale,1.2));color:#89979f}.space-pill strong{font:700 calc(13px * var(--text-scale,1.2)) Georgia,serif;color:#4d6873}.stage-hint{font-size:calc(10px * var(--text-scale,1.2));color:#92a0a6;padding-top:6px;text-align:right}
+.hand-rule{position:absolute;top:60px;left:21px;display:flex;gap:8px;align-items:center;color:#97a5ac;font-size:calc(10px * var(--text-scale,1.2));pointer-events:none}.hand-rule span{font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#617e86}
+.stage-bottom{position:absolute;bottom:16px;left:20px;right:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}.legend{display:flex;flex-wrap:wrap;gap:13px;padding:7px 10px;background:#ffffffde;border:1px solid #e9eff0;border-radius:7px;font-size:calc(10px * var(--text-scale,1.2));color:#8b989e}.legend-item{display:flex;gap:6px;align-items:center}.legend-line{width:15px;height:0;border-top:2px solid var(--green)}.legend-line.original{border-top:2px dashed #a5aeb8}.legend-line.vector{border-color:#d89b42}
+.view-actions{display:flex;gap:5px;pointer-events:auto}.icon-button{height:29px;min-width:29px;display:grid;place-items:center;padding:0 8px;border:1px solid #e1e8eb;border-radius:6px;background:#ffffffed;font-size:calc(10px * var(--text-scale,1.2));color:#6a7e89}.icon-button:hover{background:#eaf5f0;border-color:#9bcabe}
+.transport{border-top:1px solid var(--line);padding:14px 20px;background:white}.transport-top{display:flex;align-items:center;gap:10px;margin-bottom:13px}.play-button{width:31px;height:31px;background:var(--green);border:0;border-radius:8px;color:white;display:grid;place-items:center}.play-button:hover{background:#05685e}.play-button svg{height:13px;width:13px}
+.transport-label{font-size:calc(11px * var(--text-scale,1.2));color:#586c77;flex:1}.transport-label span{display:inline-block;margin-left:7px;font-size:calc(9px * var(--text-scale,1.2));color:#98a4ad}.speed-select{border:1px solid var(--line);padding:4px 6px;color:#74848e;background:#fff;border-radius:6px;font-size:calc(10px * var(--text-scale,1.2))}.progress-row{display:flex;gap:11px;align-items:center;font-size:calc(9px * var(--text-scale,1.2));color:#96a3aa}
+.transport-top{flex-wrap:wrap}.watch-button{border:0;border-radius:7px;background:#087f72;color:white;padding:8px 11px;font-size:calc(11px * var(--text-scale,1.2));font-weight:650;display:flex;gap:7px;align-items:center}.watch-button:hover{background:#066b60}.process-options{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 12px;color:#8da196;font-size:calc(10px * var(--text-scale,1.2))}.process-options label{display:flex;align-items:center;gap:5px;color:#688c7a;cursor:pointer}.process-options input{accent-color:#087f72;margin:0;width:12px;height:12px}.process-options small{font-size:calc(9px * var(--text-scale,1.2));color:#9aaba2}.icon-button:disabled{opacity:.45;cursor:default}
+input[type="range"]{appearance:none;-webkit-appearance:none;height:4px;background:#e8eeed;border-radius:4px;flex:1;width:100%;accent-color:var(--green);cursor:pointer;margin:6px 0}input[type="range"]::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border:2px solid white;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px #c3ded6}input[type="range"]::-moz-range-thumb{width:8px;height:8px;border:2px solid white;border-radius:50%;background:var(--green)}
+.control-panel{border-left:1px solid var(--line);padding:20px 23px;background:#fff;display:flex;flex-direction:column;gap:18px}.control-title{font-size:calc(12px * var(--text-scale,1.2));font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:12px}.step-number{font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#a3afb5}.small-note{font-size:calc(10px * var(--text-scale,1.2));color:#93a0a7;font-weight:400}.control-title .small-note{margin-left:auto}
+.preset-select{border:1px solid #e1e8eb;background:#fafcfd;border-radius:7px;width:100%;padding:8px 10px;font-size:calc(11px * var(--text-scale,1.2));color:#657a85;margin-bottom:13px}.matrix-editor-row{display:flex;justify-content:center;align-items:center;gap:13px}.math-symbol{font:italic calc(22px * var(--text-scale,1.2)) Georgia,serif;color:#6c7e85}
+.matrix-brackets{position:relative;padding:4px 11px}.matrix-brackets:before,.matrix-brackets:after{content:"";position:absolute;top:0;bottom:0;width:6px;border:1.5px solid #84929c}.matrix-brackets:before{left:0;border-right:0}.matrix-brackets:after{right:0;border-left:0}
+.matrix-grid{display:grid;gap:7px;grid-template-columns:repeat(2,55px)}.matrix-grid.three{grid-template-columns:repeat(3,51px)}
+.number-input{width:100%;min-width:0;height:37px;border:1px solid #e1e7ed;border-radius:6px;background:#f8fafc;text-align:center;font:calc(13px * var(--text-scale,1.2)) var(--mono);color:#334c60;padding:3px}.number-input:hover{border-color:#b7cbc6}.number-input:focus{background:#f2fbf6;border-color:#74b2a5}.number-input[aria-invalid="true"]{border-color:#d96767;background:#fff4f4;color:#b24848}
+.input-footnote{font-size:calc(9px * var(--text-scale,1.2));color:#a0acb3;text-align:center;margin-top:10px}.divider{height:1px;background:var(--line)}.vector-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.vector-grid.three{grid-template-columns:repeat(3,1fr)}
+.vector-field{display:flex;align-items:center;border:1px solid #e1e7ed;border-radius:6px;background:#f8fafc;overflow:hidden}.vector-field span{font:italic calc(12px * var(--text-scale,1.2)) Georgia,serif;color:#98a7ae;padding-left:10px}.vector-field input{border:0;background:transparent;height:34px}.vector-field:focus-within{border-color:#74b2a5}
+.error-message{margin:0 0 8px;font-size:calc(10px * var(--text-scale,1.2));color:#bf5151}.error-message:empty{display:none}
+.row-operation{padding:12px;background:#eef7f3;border:1px solid #dcece5;border-radius:9px;margin-bottom:14px}.row-operation-title{font-size:calc(11px * var(--text-scale,1.2));font-weight:700;color:#377565;margin-bottom:9px}.row-operation-fields{display:grid;grid-template-columns:1fr 78px;gap:9px}.row-operation-fields label{font-size:calc(10px * var(--text-scale,1.2));color:#688779}.row-operation-fields select,.row-operation-fields input{margin-top:4px;height:33px;width:100%;border:1px solid #cbded5;border-radius:6px;background:white;color:#38594c;font-size:calc(11px * var(--text-scale,1.2));padding:4px 6px}.row-operation-fields input{text-align:center;font-family:var(--mono)}.row-operation-fields input[aria-invalid="true"]{border-color:#d96767;background:#fff4f4}.row-shortcuts{display:flex;gap:6px;align-items:center;font-size:calc(9px * var(--text-scale,1.2));color:#8ba396;margin-top:8px}.row-shortcuts button{padding:2px 7px;border:1px solid #d5e6de;background:#ffffffbc;border-radius:5px;font:calc(10px * var(--text-scale,1.2)) var(--mono);color:#4c7b68}.row-operation-hint{font-size:calc(10px * var(--text-scale,1.2));line-height:1.8;margin:8px 0 0;color:#658a78}.number-input.row-selected{background:#e9f5ef;border-color:#6bae97;color:#28694f}.number-input.column-selected{box-shadow:inset 0 -3px #d5a95d;background:#fffaf0}.matrix-meaning{font-size:calc(10px * var(--text-scale,1.2));color:#80959a;line-height:1.8;margin-top:10px}.matrix-meaning strong{color:#457d6c;font-weight:600}
+.factor-drag{margin:11px 0 3px;padding:9px 0;border-top:1px solid #d9e9df;border-bottom:1px solid #d9e9df}.factor-drag-head{display:flex;justify-content:space-between;gap:10px;font-size:calc(10px * var(--text-scale,1.2));color:#567f6a}.factor-drag output{font:600 calc(12px * var(--text-scale,1.2)) var(--mono);color:#226b50}.factor-drag input[type="range"]{display:block;width:100%;margin:13px 0 9px}.factor-drag-scale{display:flex;justify-content:space-between;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#94a99d}.factor-drag-note{font-size:calc(9px * var(--text-scale,1.2));color:#89a092;margin-top:6px}
+.slider-input-notice{padding:9px 11px;background:#f0f8f3;border:1px solid #dcece2;border-radius:7px;font-size:calc(10px * var(--text-scale,1.2));color:#638674;line-height:1.8}.slider-input-notice strong{display:block;color:#35775c;font-size:calc(11px * var(--text-scale,1.2));font-weight:650}.matrix-display-grid{display:grid;gap:6px}.matrix-display-cell{height:35px;min-width:40px;border:1px solid #e3ebe6;border-radius:5px;background:#f8fbf9;color:#557263;font:calc(13px * var(--text-scale,1.2)) var(--mono);padding:4px 6px}.matrix-display-cell.operation-row{background:#e7f5ec;border-color:#99cbb0;color:#2b7650}.matrix-display-cell.selected-cell{box-shadow:inset 0 0 0 1px #589c7c;border-color:#589c7c}.matrix-row-tabs{display:flex;gap:5px;margin:13px 0 9px}.matrix-row-tabs button{flex:1;padding:5px 4px;border:1px solid #e0e9e4;background:#f7faf8;border-radius:5px;font-size:calc(10px * var(--text-scale,1.2));color:#8a9d91}.matrix-row-tabs button[aria-pressed="true"]{background:#eaf5ee;border-color:#8dbca1;color:#377653;font-weight:650}.numeric-slider-group{display:flex;flex-direction:column;gap:8px}.numeric-slider-row{border:1px solid #e3ece6;border-radius:7px;padding:8px 10px;background:#fbfdfb}.numeric-slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:calc(10px * var(--text-scale,1.2));color:#7b9284}.numeric-slider-head label{cursor:pointer;font-family:var(--mono)}.numeric-slider-head output{font:calc(12px * var(--text-scale,1.2)) var(--mono);font-weight:600;color:#397553}.numeric-slider-row input[type="range"]{display:block;width:100%;margin:10px 0 5px;height:5px}.numeric-slider-row.slider-focused{border-color:#84b89a;background:#f0f8f3}.precision-input{margin-top:10px;border:1px solid #e6ece8;border-radius:7px;background:#fcfdfc;padding:0 9px}.precision-input summary{font-size:calc(10px * var(--text-scale,1.2));color:#8c9d92;padding:8px 0;cursor:pointer}.precision-input[open]{padding-bottom:10px}.precision-input .matrix-editor-row{margin-top:5px}.precision-input .row-operation-fields{grid-template-columns:1fr}.precision-input .small-note{font-size:calc(9px * var(--text-scale,1.2))}.vector-slider-group{gap:8px}.control-panel .vector-precision-note{font-size:calc(9px * var(--text-scale,1.2));color:#91a098;margin-top:7px;line-height:1.8}
+.numeric-slider-scale{display:flex;justify-content:space-between;gap:6px;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#99aaa0;margin-top:5px}.numeric-slider-scale span:first-child{color:#b6897d}.numeric-slider-scale span:last-child{color:#719b84}.numeric-slider-row input[type="range"],.factor-drag input[type="range"]{background:linear-gradient(to right,#ecd6cf 0%,#ecd6cf 49.5%,#9eafa5 49.5%,#9eafa5 50.5%,#c5e3d1 50.5%,#c5e3d1 100%)}.numeric-slider-head output[data-sign="negative"],.factor-drag output[data-sign="negative"]{color:#a76d5d}
+.fixed-origin{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2eae5;border-radius:8px;padding:10px 11px;background:#fafcfb}.fixed-origin-copy{font-size:calc(10px * var(--text-scale,1.2));color:#8b9b90;line-height:1.9}.fixed-origin-copy strong{display:block;color:#527965;font-size:calc(11px * var(--text-scale,1.2))}.identity-grid{display:grid;gap:3px 12px;border-left:1px solid #b1c3b6;border-right:1px solid #b1c3b6;padding:4px 8px;flex-shrink:0;font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#799184;text-align:center}
+@media(pointer:coarse){.numeric-slider-row input[type="range"]{margin:16px 0 12px}.numeric-slider-row input[type="range"]::-webkit-slider-thumb,.factor-drag input[type="range"]::-webkit-slider-thumb{width:17px;height:17px}}
+.model-data-bar{padding:13px 20px;background:#f4faf7;border-top:1px solid #e2ede7;display:flex;align-items:center;gap:13px;flex-shrink:0}.model-data-title{font-size:calc(11px * var(--text-scale,1.2));font-weight:650;color:#447967;white-space:nowrap}.model-data-bar select{max-width:190px;min-width:130px;border:1px solid #d6e4dd;border-radius:6px;background:#fff;color:#597b6d;padding:6px;font-size:calc(10px * var(--text-scale,1.2))}.model-data-bar output{min-width:60px;font:calc(12px * var(--text-scale,1.2)) var(--mono);color:#20785b;text-align:right}.model-data-help{font-size:calc(9px * var(--text-scale,1.2));color:#8fa69b;white-space:nowrap}.frame-data{border-top:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:24px;background:#f8fcfa;flex-shrink:0}.frame-data-heading{min-width:155px}.frame-data-label{font-size:calc(11px * var(--text-scale,1.2));color:#78938a;line-height:1.9}.frame-data-label strong{display:block;font-size:calc(15px * var(--text-scale,1.2));font-weight:650;color:#34755f}.frame-data-label span{display:block}.frame-time{font:calc(10px * var(--text-scale,1.2)) var(--mono);color:#8ca49a;margin-top:5px}.frame-matrix-grid{display:grid;gap:5px 10px;position:relative;padding:6px 12px;min-width:174px}.frame-matrix-grid:before,.frame-matrix-grid:after{content:"";position:absolute;top:0;bottom:0;width:5px;border:1.5px solid #8eaa9c}.frame-matrix-grid:before{left:0;border-right:0}.frame-matrix-grid:after{right:0;border-left:0}.frame-matrix-grid span{text-align:center;min-width:40px;font:calc(14px * var(--text-scale,1.2)) var(--mono);color:#627f72;overflow-wrap:anywhere;padding:4px 5px;border-radius:4px}.frame-matrix-grid span.frame-changed{background:#e3f3e9;box-shadow:inset 0 -2px #8bc3a4;color:#1c7752;font-weight:700}.frame-data-summary{font:calc(11px * var(--text-scale,1.2))/1.9 var(--mono);color:#81978e;overflow-wrap:anywhere}
+.process-panel{margin-top:20px;background:white;border:1px solid #e1e9ec;border-radius:13px;padding:19px 21px}.process-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.process-heading h2{font-size:calc(13px * var(--text-scale,1.2));margin:0;color:#385a65}.process-mode{font-size:calc(10px * var(--text-scale,1.2));color:#81979f}.process-intro{font-size:calc(11px * var(--text-scale,1.2));color:#6e858e;line-height:1.9;margin:0 0 14px}.matrix-walkthrough{display:grid;grid-template-columns:1fr 25px 1fr 25px 1fr;gap:10px;align-items:center}.walkthrough-box{padding:13px 10px;border:1px solid #e4ece9;border-radius:9px;background:#fbfdfc;min-width:0}.walkthrough-title{font-size:calc(10px * var(--text-scale,1.2));color:#83a091;text-align:center;margin-bottom:10px}.walkthrough-sign{font:calc(24px * var(--text-scale,1.2)) Georgia,serif;color:#8ba39c;text-align:center}.mini-matrix-view{display:grid;gap:4px;max-width:230px;margin:0 auto;position:relative;padding:3px 10px}.mini-matrix-view:before,.mini-matrix-view:after{content:"";position:absolute;width:5px;top:0;bottom:0;border:1px solid #9db0a9}.mini-matrix-view:before{left:0;border-right:0}.mini-matrix-view:after{right:0;border-left:0}.mini-matrix-view span{text-align:center;font:calc(12px * var(--text-scale,1.2)) var(--mono);padding:6px 3px;border-radius:4px;color:#627b72;overflow-wrap:anywhere;min-width:0}.mini-matrix-view span.operation-row{color:#216d4e;background:#e5f4eb;box-shadow:inset 0 -1px #abd2ba}.row-arithmetic{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px}.row-arithmetic span{font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#547366;background:#f0f7f3;padding:6px 9px;border-radius:6px;overflow-wrap:anywhere}.coordinate-rule{margin-top:12px;padding:11px 13px;background:#f6f9fb;border:1px solid #e7eef2;border-radius:8px;font:calc(12px * var(--text-scale,1.2))/1.9 var(--mono);color:#617d88;overflow-wrap:anywhere}.coordinate-rule strong{color:#187f6b;font-weight:600}.process-footnote{font-size:calc(10px * var(--text-scale,1.2));color:#8b9ca2;margin:10px 0 0;line-height:1.9}.process-columns{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}.process-column{background:#fafcfc;border:1px solid #e7eeee;border-radius:9px;padding:12px 14px;min-width:0}.process-column-title{font-size:calc(10px * var(--text-scale,1.2));color:#87a096;margin-bottom:8px}.basis-item,.rule-item{font:calc(11px * var(--text-scale,1.2))/2.1 var(--mono);color:#63818a;overflow-wrap:anywhere}.rule-item.focused{background:#eaf4ee;border-radius:4px;color:#367458;padding:0 5px}.process-pending{display:inline-block;margin-left:8px;font-size:calc(9px * var(--text-scale,1.2));font-weight:400;color:#ad8a47}
+.apply-button{border:0;background:var(--green);border-radius:8px;color:white;padding:10px;width:100%;font-size:calc(12px * var(--text-scale,1.2));font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}.apply-button:hover{background:#056c61;box-shadow:0 3px 10px #087f7220}
+.matrix-properties{display:grid;grid-template-columns:1fr 1fr;gap:9px}.property{padding:10px 12px;border:1px solid #e9edf0;border-radius:8px;background:#fbfcfd}.property-label{font-size:calc(9px * var(--text-scale,1.2));color:#9aa6ad}.property-value{font:600 calc(19px * var(--text-scale,1.2)) var(--mono);color:#46616b;margin-top:4px}.property-value small{font-size:calc(10px * var(--text-scale,1.2));color:#a0acb2;font-weight:400}
+.result-strip{background:#f0f7f4;border:1px solid #e1eee7;border-radius:8px;padding:10px 12px}.result-label{font-size:calc(9px * var(--text-scale,1.2));color:#7a9c8e;margin-bottom:4px}.result-value{font:calc(12px * var(--text-scale,1.2)) var(--mono);color:#33705c;line-height:1.6;overflow-wrap:anywhere}
+.render-options{display:flex;gap:12px;flex-wrap:wrap;font-size:calc(10px * var(--text-scale,1.2));color:#91a0a7}.render-options label{display:flex;align-items:center;gap:4px;cursor:pointer}.render-options input{margin:0;width:12px;height:12px;accent-color:var(--green)}
+.live-bar{border-top:1px solid var(--line);background:#fafcfc;padding:13px 21px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}.live-label{font-size:calc(9px * var(--text-scale,1.2));letter-spacing:1px;color:#95a3aa}.live-equation{font:calc(13px * var(--text-scale,1.2)) var(--mono);color:#56707c;flex:1}.live-equation strong{color:var(--green);font-weight:500}.live-progress{font:calc(10px * var(--text-scale,1.2)) var(--mono);color:#9ca9af}
+.insight{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:21px}.insight-card{padding:18px 19px;border:1px solid #e3e9ed;border-radius:12px;background:#ffffffb5;min-width:0}.insight-heading{display:flex;align-items:center;gap:9px;font-size:calc(11px * var(--text-scale,1.2));font-weight:650;margin-bottom:8px}.insight-icon{width:24px;height:24px;background:#e9f4ef;border-radius:6px;display:grid;place-items:center;color:var(--green);font:calc(12px * var(--text-scale,1.2)) Georgia,serif}.insight-card:nth-child(2) .insight-icon{background:#edf1f8;color:#7390c1}.insight-card:nth-child(3) .insight-icon{background:#f3eff8;color:#9e80ba}.insight-card p{font-size:calc(10px * var(--text-scale,1.2));line-height:1.9;color:#88969e;margin:0}
+.explanation{margin-top:17px;border:1px solid #e3e9ed;border-radius:10px;background:#fff;overflow:hidden}.explanation summary{padding:12px 17px;cursor:pointer;font-size:calc(11px * var(--text-scale,1.2));color:#7c8f99}.explanation-body{padding:0 18px 16px;font-size:calc(11px * var(--text-scale,1.2));color:#7e929c;line-height:2}.current-matrix{font:calc(11px * var(--text-scale,1.2))/1.9 var(--mono);white-space:pre-wrap;color:#577480;margin:8px 0;padding:10px 13px;background:#f6f9fa;border-radius:7px}
+.footer{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-top:24px;color:#a1acb3;font-size:calc(9px * var(--text-scale,1.2))}.footer-left{display:flex;align-items:center;gap:7px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(15px);border:1px solid #d5e7df;border-radius:9px;padding:10px 17px;background:#ffffffef;color:#537968;box-shadow:0 5px 25px #244a3c15;font-size:calc(12px * var(--text-scale,1.2));opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:1500px){main{padding-top:40px}.stage{height:530px}}
+@media(max-width:1100px){main{padding:27px 24px}.topbar-inner{padding:0 24px}.workspace-body{grid-template-columns:minmax(0,1fr) 292px}.control-panel{padding:19px}.lesson{padding:13px;gap:9px}.lesson-en{display:none}.lesson-icon{width:38px;height:38px}.intro-formula{padding:12px 16px}h1{font-size:calc(29px * var(--text-scale,1.2))}.stage-hint{max-width:170px}}
+@media(max-width:780px){.header-note,.intro-formula{display:none}main{padding:23px 16px}.topbar-inner{padding:0 17px}.topbar{height:68px}.lesson-grid{grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:16px}.lesson{min-height:78px}.lesson-description{font-size:calc(9px * var(--text-scale,1.2))}.workspace-body{grid-template-columns:1fr}.control-panel{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px}.control-panel .divider{display:none}.controls-bottom{grid-column:1/-1}.stage{height:410px}.workspace-head{padding:0 15px;height:57px}.workspace-title small,.autosave{display:none}.workspace-tools{gap:7px}.insight{grid-template-columns:1fr;gap:9px}.insight-card{padding:14px 16px}.insight-card p{font-size:calc(11px * var(--text-scale,1.2))}.footer{align-items:flex-start;flex-direction:column;gap:5px}.stage-hint{max-width:150px;font-size:calc(9px * var(--text-scale,1.2))}.live-bar{padding:12px 15px;gap:12px}.live-equation{font-size:calc(11px * var(--text-scale,1.2))}.matrix-grid.three{grid-template-columns:repeat(3,40px)}.intro{margin-bottom:19px}h1{font-size:calc(27px * var(--text-scale,1.2))}}
+@media(max-width:430px){.control-panel{grid-template-columns:1fr;padding:20px 24px}.controls-bottom{grid-column:auto}.stage{height:370px}.stage-top,.stage-bottom{left:12px;right:12px}.legend{gap:9px;font-size:calc(9px * var(--text-scale,1.2))}.view-actions .view-extra{display:none}.lesson-title{font-size:calc(13px * var(--text-scale,1.2))}.lesson{padding:11px;gap:8px}.lesson-icon{width:34px;height:36px}.lesson-icon svg{width:22px}.brand-name{font-size:calc(15px * var(--text-scale,1.2))}.brand-en{font-size:calc(8px * var(--text-scale,1.2))}.transport-label span{display:none}.progress-row{gap:8px}.intro p{font-size:calc(11px * var(--text-scale,1.2))}.live-progress{display:none}.matrix-grid.three{grid-template-columns:repeat(3,55px)}}
+@media(prefers-reduced-motion:reduce){button,.toast{transition:none}}
+@media(max-width:780px){.matrix-walkthrough{gap:6px;grid-template-columns:1fr 14px 1fr 14px 1fr}.walkthrough-box{padding:12px 5px}.mini-matrix-view{padding:3px 7px;gap:2px}.mini-matrix-view span{font-size:calc(10px * var(--text-scale,1.2));padding:5px 1px}.process-panel{padding:16px}.process-mode{font-size:calc(9px * var(--text-scale,1.2))}.process-columns{grid-template-columns:1fr}.row-operation-fields{grid-template-columns:1fr 90px}}
+@media(max-width:430px){.matrix-walkthrough{grid-template-columns:1fr}.walkthrough-sign{font-size:calc(18px * var(--text-scale,1.2));line-height:1}.process-heading{align-items:flex-start;flex-direction:column;gap:4px}.row-arithmetic span{font-size:calc(10px * var(--text-scale,1.2))}.coordinate-rule{font-size:calc(11px * var(--text-scale,1.2))}.matrix-meaning{font-size:calc(11px * var(--text-scale,1.2))}}
+@media(max-width:780px){.lesson-grid{grid-template-columns:repeat(3,1fr)}.stage{flex:0 0 auto;min-height:0}}
+@media(max-width:600px){.lesson-grid{grid-template-columns:1fr}.lesson{min-height:69px}.lesson-en{display:inline}.lesson-description{font-size:calc(10px * var(--text-scale,1.2))}}
+@media(min-width:781px){.workspace-body{height:clamp(740px,calc(100vh - 120px),900px)}.visual-column{min-height:0}.stage{height:auto;min-height:350px;flex:1 1 0}.control-panel{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c2d8ca transparent;scrollbar-gutter:stable}}
+@media(max-width:780px){.model-data-bar{gap:9px;flex-wrap:wrap;padding:12px 15px}.model-data-bar input[type="range"]{min-width:100px}.model-data-help{display:none}.frame-data{padding:11px 15px;gap:14px}.frame-data-heading{min-width:115px}.frame-data-summary{font-size:calc(9px * var(--text-scale,1.2))}}
+@media(max-width:430px){.model-data-title{width:100%}.model-data-bar select{min-width:115px;max-width:140px}.model-data-bar output{min-width:40px}.frame-data{flex-wrap:wrap}.frame-data-summary{width:100%}.frame-data-label{font-size:calc(9px * var(--text-scale,1.2))}}
+/* Give controls and explanations more space; frame the geometry around its content. */
+@media(min-width:1101px){.workspace-body{grid-template-columns:minmax(0,1fr) clamp(420px,34vw,470px);height:clamp(680px,calc(100vh - 300px),760px)}.stage{min-height:300px}.control-panel{padding:18px 20px;gap:16px}.control-title{font-size:calc(13px * var(--text-scale,1.2))}.numeric-slider-head{font-size:calc(11px * var(--text-scale,1.2))}.numeric-slider-head output{font-size:calc(13px * var(--text-scale,1.2))}.process-panel{margin-top:14px}.process-heading h2{font-size:calc(14px * var(--text-scale,1.2))}.process-intro{font-size:calc(12px * var(--text-scale,1.2))}.insight{margin-top:14px}.insight-card p{font-size:calc(11px * var(--text-scale,1.2))}}
+@media(min-width:781px) and (max-width:1100px){.workspace-body{grid-template-columns:minmax(0,1fr) 350px;height:760px}.stage{min-height:290px}.frame-data{flex-wrap:wrap;gap:12px}.frame-data-heading{min-width:110px}.frame-matrix-grid{min-width:145px}.frame-data-summary{width:100%}.model-data-bar{flex-wrap:wrap;gap:8px;padding:11px 14px}.model-data-title{width:100%}.model-data-help{display:none}.model-data-bar input[type="range"]{min-width:100px}.control-panel{padding:18px 16px}}
+@media(max-width:780px){.stage{height:350px}}
+@media(max-width:430px){.stage{height:320px}.stage-hint{max-width:130px}}
+/* A broad geometric stage above a horizontal derivation and explanation. */
+.visual-column{grid-area:visual}.control-panel{grid-area:inputs}.learning-column{grid-area:learning;min-width:0;padding:18px;background:#f7faf9;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.learning-column .process-panel{margin:0;padding:0;border:0;border-radius:0;background:transparent}.learning-column .process-heading{margin-bottom:9px}.learning-column .process-heading h2{font-size:calc(14px * var(--text-scale,1.2))}.learning-column .process-mode{font-size:calc(10px * var(--text-scale,1.2))}.learning-column .process-intro{font-size:calc(11px * var(--text-scale,1.2));line-height:1.8;margin-bottom:10px}.learning-column .process-columns{grid-template-columns:1fr 1.25fr;gap:12px}.learning-column .process-column{padding:10px 12px;background:white}.learning-column .process-column-title{margin-bottom:5px}.learning-column .basis-item,.learning-column .rule-item{font-size:calc(11px * var(--text-scale,1.2));line-height:1.9}
+.learning-column #process-body{display:grid;grid-template-columns:1.1fr 1fr;column-gap:16px;align-items:start}.learning-column .process-intro,.learning-column .process-columns{grid-column:1/-1}.learning-column .matrix-walkthrough{grid-column:1;grid-row:2/4;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);gap:5px}.learning-column .walkthrough-box{padding:9px 5px;background:white}.learning-column .walkthrough-title{font-size:calc(10px * var(--text-scale,1.2));line-height:1.5;margin-bottom:7px;min-height:15px;text-align:center}.learning-column .walkthrough-sign{font-size:calc(20px * var(--text-scale,1.2))}.learning-column .mini-matrix-view{padding:2px 8px;gap:3px}.learning-column .mini-matrix-view span{font-size:calc(11px * var(--text-scale,1.2));padding:4px 0}.learning-column .row-arithmetic{grid-column:2;margin:0;gap:5px}.learning-column .row-arithmetic span{font-size:calc(10px * var(--text-scale,1.2));padding:5px 6px}.learning-column .coordinate-rule{grid-column:2;font-size:calc(11px * var(--text-scale,1.2));line-height:1.8;padding:9px;margin-top:8px}.learning-column .process-footnote{display:none}
+.learning-column .insight{grid-template-columns:1fr;gap:8px;margin:0;padding-left:20px;border-left:1px solid #dfe9e4}.learning-column .insight-card{padding:0 0 5px;border:0;border-radius:0;background:transparent}.learning-column .insight-heading{margin-bottom:7px;color:#315d50;font-size:calc(12px * var(--text-scale,1.2))}.learning-column .insight-card p{font-size:calc(11px * var(--text-scale,1.2));line-height:1.9;color:#697f78}.more-insights{border:1px solid #e1e9e5;border-radius:7px;background:white;overflow:hidden}.more-insights summary{padding:8px 11px;font-size:calc(11px * var(--text-scale,1.2));color:#718b80;cursor:pointer}.more-insights .insight-card{margin:10px 12px;padding:0 0 5px}.learning-column .explanation{margin:0;border-radius:7px}.learning-column .explanation summary{padding:8px 11px}.learning-column .explanation-body{padding:0 12px 12px}
+.control-panel .model-data-bar{margin-top:14px;border:1px solid #e0ebe5;border-radius:8px;padding:10px;gap:8px;flex-wrap:wrap}.control-panel .model-data-title{width:100%;font-size:calc(10px * var(--text-scale,1.2))}.control-panel .model-data-bar select{width:140px;min-width:100px;font-size:calc(10px * var(--text-scale,1.2))}.control-panel .model-data-bar input[type="range"]{min-width:65px;width:65px}.control-panel .model-data-bar output{min-width:30px;font-size:calc(11px * var(--text-scale,1.2))}.control-panel .model-data-help{display:none}.control-panel .controls-bottom>.slider-input-notice{margin-top:12px}.control-panel .live-bar{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;gap:8px}.visual-toolbar{flex-shrink:0}
+@media(min-width:1101px){
+ .topbar{height:54px}.topbar-inner{max-width:1680px;padding:0 24px}.brand-mark{width:33px;height:33px;border-radius:9px}.brand-name{font-size:calc(15px * var(--text-scale,1.2))}.brand-en{font-size:calc(8px * var(--text-scale,1.2))}
+ main{max-width:1680px;padding:14px 24px;height:calc(100dvh - 54px);min-height:650px;display:flex;flex-direction:column}.intro{flex-shrink:0;margin-bottom:12px;gap:15px}.eyebrow{display:none}h1{font-size:calc(23px * var(--text-scale,1.2));margin-bottom:3px}.intro p{font-size:calc(11px * var(--text-scale,1.2))}.intro-formula{padding:7px 14px}.intro-formula .equation{font-size:calc(23px * var(--text-scale,1.2))}.intro-formula .caption{font-size:calc(9px * var(--text-scale,1.2))}
+ .lesson-grid{flex-shrink:0;gap:10px;margin-bottom:12px}.lesson{min-height:60px;padding:9px 14px;border-radius:10px}.lesson-icon{width:34px;height:34px;border-radius:8px}.lesson-title{font-size:calc(13px * var(--text-scale,1.2))}.lesson-description{font-size:calc(10px * var(--text-scale,1.2))}.lesson-en{font-size:calc(8px * var(--text-scale,1.2))}
+ .workspace{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:13px}.workspace-head{flex-shrink:0;height:45px;padding:0 18px}.workspace-body{flex:1;min-height:0;height:auto;grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"visual inputs" "learning learning";grid-template-rows:minmax(330px,1fr) auto}
+ .visual-column{min-height:0}.stage{min-height:210px;flex:1 1 0}.stage-top{top:16px;left:18px;right:18px}.stage-hint{font-size:calc(10px * var(--text-scale,1.2))}.stage-bottom{left:18px;right:18px;bottom:14px;gap:10px}.legend{font-size:calc(10px * var(--text-scale,1.2));gap:13px}.view-actions{margin-left:auto}
+ .visual-toolbar{display:grid;grid-template-columns:minmax(290px,.95fr) minmax(0,1fr);border-top:1px solid var(--line);background:#fff}.frame-data{padding:12px 16px;gap:14px;flex-wrap:wrap;border-top:0;background:#f8fcfa;align-content:center}.frame-data-heading{min-width:110px}.frame-data-label{font-size:calc(10px * var(--text-scale,1.2))}.frame-data-label strong{font-size:calc(13px * var(--text-scale,1.2))}.frame-time{font-size:calc(9px * var(--text-scale,1.2))}.frame-matrix-grid{min-width:125px;gap:3px 7px;padding:4px 10px}.frame-matrix-grid span{min-width:25px;font-size:calc(12px * var(--text-scale,1.2));padding:3px}.frame-data-summary{display:none}
+ .transport{border-top:0;border-left:1px solid var(--line);padding:12px 15px;align-self:center}.transport-top{gap:7px;margin-bottom:8px}.transport-label{font-size:calc(10px * var(--text-scale,1.2));min-width:90px}.transport-label span{display:none}.watch-button{padding:7px 9px;font-size:calc(11px * var(--text-scale,1.2))}.play-button{width:28px;height:28px}.process-options{gap:8px;margin-bottom:7px}.process-options small{font-size:calc(9px * var(--text-scale,1.2))}.live-equation{font-size:calc(11px * var(--text-scale,1.2))}.live-label{font-size:calc(8px * var(--text-scale,1.2))}
+ .learning-column{max-height:42vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bfd4c8 transparent}.control-panel{padding:18px 20px;gap:16px;min-width:0}.control-title{font-size:calc(12px * var(--text-scale,1.2))}.numeric-slider-head{font-size:calc(11px * var(--text-scale,1.2))}.numeric-slider-head output{font-size:calc(13px * var(--text-scale,1.2))}.footer{display:none}
+}
+@media(min-width:1101px) and (max-height:850px){main{min-height:0;padding-top:12px;padding-bottom:12px}.intro{display:none}.lesson{min-height:56px;padding-top:7px;padding-bottom:7px}.lesson-grid{margin-bottom:10px}.learning-column{padding:14px 18px;gap:18px}.learning-column .process-intro{line-height:1.7;margin-bottom:8px}.learning-column .walkthrough-box{padding-top:7px;padding-bottom:7px}.learning-column .mini-matrix-view span{padding:3px 0}.learning-column .coordinate-rule{padding:8px;margin-top:7px}.learning-column .insight-card p{line-height:1.8}.learning-column .insight-heading{margin-bottom:5px}.learning-column .process-column{padding:8px 10px}.transport{padding-top:10px;padding-bottom:10px}}
+@media(min-width:781px) and (max-width:1100px){.workspace-body{height:auto;grid-template-areas:"visual inputs" "learning learning";grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:640px auto}.learning-column{grid-template-columns:1fr;gap:18px}.learning-column .insight{padding:16px 0 0;border-left:0;border-top:1px solid #dfe9e4;grid-template-columns:1fr 1fr}.learning-column .insight>.insight-card{grid-row:span 2}.learning-column .process-mode{display:none}.control-panel{padding:18px 16px}}
+@media(max-width:780px){.workspace-body{grid-template-areas:"visual" "inputs" "learning";height:auto}.learning-column{grid-template-columns:1fr;padding:18px 16px;gap:18px}.learning-column .insight{padding:16px 0 0;border-left:0;border-top:1px solid #dfe9e4}.learning-column .process-intro,.learning-column .insight-card p{font-size:calc(12px * var(--text-scale,1.2))}.learning-column #process-body{display:block}.learning-column .process-columns{grid-template-columns:1fr}.learning-column .matrix-walkthrough{grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr)}.learning-column .mini-matrix-view span{font-size:calc(10px * var(--text-scale,1.2))}.learning-column .walkthrough-title{font-size:calc(9px * var(--text-scale,1.2));min-height:28px}.learning-column .process-heading{flex-direction:row}.learning-column .process-mode{display:none}.learning-column .row-arithmetic{margin-top:12px}.learning-column .coordinate-rule{margin-top:10px}.control-panel .model-data-bar{grid-column:1/-1}.control-panel .live-bar{padding:10px}.frame-data-summary{display:none}}
+/* One matrix card and one shared slider; secondary editors stay folded. */
+.matrix-adjust-card{border:1px solid #dce9e1;border-radius:11px;background:#f7fbf8;overflow:hidden}.matrix-adjust-card>.matrix-editor-row{padding:16px 12px}.matrix-adjust-card .matrix-display-cell{background:white;font-size:calc(14px * var(--text-scale,1.2));height:36px}.matrix-adjust-card .matrix-display-cell.selected-cell{background:#e7f4ec;box-shadow:inset 0 0 0 1px #559d7f}.control-panel .matrix-adjust-card .model-data-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0;padding:12px 13px;background:white;border:0;border-top:1px solid #e0ebe5;border-radius:0}.matrix-adjust-card .model-data-title{display:none}.control-panel .matrix-adjust-card .model-data-bar select{width:100%;min-width:0;max-width:none;font-size:calc(11px * var(--text-scale,1.2));padding:5px 8px}.control-panel .matrix-adjust-card .model-data-bar input[type="range"]{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:8px 0}.control-panel .matrix-adjust-card .model-data-bar output{grid-column:2;grid-row:1;font-size:calc(14px * var(--text-scale,1.2));font-weight:650;min-width:52px}.data-slider-scale{grid-column:1/-1;display:flex;justify-content:space-between;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#81988a}.data-slider-scale span:first-child{color:#b07e70}.data-slider-scale span:last-child{color:#578b6e}.matrix-adjust-hint{font-size:calc(10px * var(--text-scale,1.2));color:#839a8e;text-align:center;padding:0 12px 10px}.matrix-adjust-card #data-slider{height:5px;background:linear-gradient(to right,#ecd6cf 0%,#ecd6cf 49.5%,#9eafa5 49.5%,#9eafa5 50.5%,#c5e3d1 50.5%,#c5e3d1 100%)}
+.control-panel .fixed-origin{padding:7px 10px}.control-panel .fixed-origin-copy strong{font-size:calc(11px * var(--text-scale,1.2))}.control-panel .identity-grid{font-size:calc(10px * var(--text-scale,1.2));gap:1px 9px;padding:2px 7px}.control-panel .step-number{display:none}.control-panel .preset-select{margin-bottom:10px}.control-panel .row-operation{margin-top:12px;margin-bottom:0;padding:10px}.control-panel .row-operation-title{font-size:calc(11px * var(--text-scale,1.2));margin-bottom:6px}.control-panel .row-operation-fields select{height:29px}.control-panel .factor-drag{padding:8px 0 0;margin:8px 0 0;border-bottom:0}.control-panel .factor-drag-note{display:none}.control-panel .row-operation .precision-input{margin-top:8px}.compact-editor{margin-top:10px;border:1px solid #e3ebe6;border-radius:7px;background:#fff;min-width:0}.compact-editor>summary{padding:8px 10px;font-size:calc(11px * var(--text-scale,1.2));color:#718b7d;cursor:pointer}.compact-editor-body{padding:0 10px 10px}.compact-editor-body>.matrix-row-tabs{margin-top:3px}.coordinate-editor{margin-top:0}.coordinate-editor>summary{display:list-item}.coordinate-editor>summary small{font-size:calc(9px * var(--text-scale,1.2));color:#91a296;margin-left:7px}.coordinate-editor .precision-input{margin-top:8px}.control-panel .divider{display:none}.control-panel .matrix-properties{margin-top:0!important}.control-panel .property{padding:7px 10px}.control-panel .property-value{font-size:calc(16px * var(--text-scale,1.2))}.control-panel .result-strip{padding:8px 10px}.control-panel .live-bar{display:none}.control-panel .controls-bottom{min-width:0}.learning-column .matrix-meaning,.learning-column .row-operation-hint{font-size:calc(11px * var(--text-scale,1.2));line-height:1.9;margin-top:10px}
+.control-panel #data-slider-value[data-sign="negative"]{color:#a76d5d}
+@media(min-width:781px){.control-panel{gap:12px}.control-panel .fixed-origin{padding:5px 9px}.control-panel .identity-grid{font-size:calc(9px * var(--text-scale,1.2));line-height:1.4;gap:1px 8px}.control-panel .control-title{margin-bottom:8px}.matrix-adjust-card>.matrix-editor-row{padding:10px}.matrix-adjust-card .matrix-display-cell{height:28px;font-size:calc(12px * var(--text-scale,1.2));min-width:36px;padding:3px 5px}.matrix-adjust-card .matrix-display-grid{gap:5px}.matrix-adjust-card .math-symbol{font-size:calc(20px * var(--text-scale,1.2))}.matrix-adjust-hint{font-size:calc(9px * var(--text-scale,1.2));line-height:1.5;padding-bottom:7px}.control-panel .matrix-adjust-card .model-data-bar{padding:8px 11px;gap:4px}.control-panel .matrix-adjust-card .model-data-bar select{padding:4px 7px;font-size:calc(10px * var(--text-scale,1.2))}.control-panel .matrix-adjust-card .model-data-bar input[type="range"]{margin:6px 0}.control-panel .matrix-adjust-card .model-data-bar output{font-size:calc(13px * var(--text-scale,1.2))}.matrix-adjust-card .data-slider-scale{font-size:calc(8px * var(--text-scale,1.2));line-height:1.4}}
+.type-open{border:1px solid #d9e7e1;border-radius:8px;background:#fff;color:#336f60;padding:6px 11px;font:600 12px var(--sans);white-space:nowrap}.type-open:hover{background:#edf7f2}.type-dialog{width:min(740px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow-y:auto;border:1px solid #dce7e1;border-radius:18px;padding:25px;background:#f7faf8;color:#243d33;box-shadow:0 24px 90px #142f3440;font:14px/1.7 "Microsoft YaHei",sans-serif}.type-dialog::backdrop{background:#162e3a66;backdrop-filter:blur(3px)}.type-dialog-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:19px}.type-dialog h2{font:700 21px/1.5 "Microsoft YaHei",sans-serif;margin:0}.type-dialog p{margin:4px 0 0;color:#7c8e83;font-size:12px}.type-close{border:1px solid #dce7e0;background:#fff;border-radius:8px;width:31px;height:31px;font-size:20px;line-height:1;color:#789082}.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.type-choice{position:relative;border:1px solid #dce7e0;background:#fff;border-radius:12px;padding:17px;text-align:left;color:#294b3a;min-width:0}.type-choice:hover{border-color:#8fbca5}.type-choice[aria-pressed="true"]{background:#edf7f0;border-color:#5b9e7e;box-shadow:0 0 0 1px #5b9e7e}.type-choice[aria-pressed="true"]:after{content:"✓";position:absolute;top:12px;right:14px;color:#23805c;font:600 14px "Segoe UI",sans-serif}.type-choice-name{font:600 12px/1.5 "Microsoft YaHei",sans-serif;color:#628273;display:block;margin-bottom:12px}.type-choice-title{display:block;font:600 21px/1.65 var(--preview-font);letter-spacing:.3px;margin-bottom:4px}.type-choice-copy{display:block;font:14px/1.9 var(--preview-font);color:#71887a}.type-choice-formula{display:block;font:12px/1.6 var(--mono);color:#93a698;margin-top:12px}.type-size{margin-top:19px;padding-top:17px;border-top:1px solid #dde8e0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.type-size-label{font-size:12px;color:#668372}.type-sizes{display:flex;gap:7px;flex-wrap:wrap}.type-sizes button{font:12px "Microsoft YaHei",sans-serif;padding:7px 11px;border:1px solid #dce7e0;border-radius:7px;background:#fff;color:#789080}.type-sizes button[aria-pressed="true"]{background:#e6f3ea;border-color:#7eb291;color:#2d7950}.type-dialog .type-remember{font-size:11px;color:#8a9d90;margin-top:12px}.matrix-adjust-card .matrix-display-cell{line-height:1.2}.header-right{gap:16px}
+@media(min-width:1101px) and (max-height:850px){.control-panel{padding:10px 14px;gap:8px}.control-panel .control-title{margin-bottom:4px}.control-panel .preset-select{padding-top:6px;padding-bottom:6px;margin-bottom:6px}.matrix-adjust-card>.matrix-editor-row{padding:6px}.matrix-adjust-hint{padding-bottom:3px}.control-panel .matrix-adjust-card .model-data-bar{padding:6px 10px}.control-panel .fixed-origin{padding:3px 8px}}
+@media(min-width:1101px){:root[data-page-text-size="larger"] main{height:auto;min-height:calc(100dvh - 54px)}:root[data-page-text-size="larger"] .workspace{flex:none}:root[data-page-text-size="larger"] .workspace-body{flex:none;grid-template-rows:470px auto}:root[data-page-text-size="larger"] .learning-column{max-height:none;overflow:visible}}
+@media(max-width:600px){.type-dialog{padding:18px;border-radius:13px}.type-grid{grid-template-columns:1fr;gap:10px}.type-choice{padding:13px 15px}.type-choice-title{font-size:20px}.type-choice-copy{font-size:13px}.type-choice-name{margin-bottom:5px}.type-choice-formula{margin-top:6px}.type-open{font-size:11px;padding:6px 9px}.header-right{gap:7px}.brand-en{letter-spacing:1.2px}}
+/* Give the input panel clearer type weight and stronger text contrast. */
+#controls .preset-select,#controls .matrix-adjust-card select,#controls .matrix-display-cell,#controls .math-symbol,#controls .compact-editor>summary,#controls .precision-input>summary,#controls .matrix-row-tabs button,#controls .numeric-slider-head,#controls .row-operation-title,#controls .row-operation-fields label,#controls .row-operation-fields select{font-weight:700;color:#284c40}
+#controls .matrix-adjust-hint,#controls .coordinate-editor>summary small,#controls .property-label,#controls .small-note,#controls .result-label,#controls .fixed-origin-copy{font-weight:600;color:#536c60}
+#controls .property-value,#controls .result-value,#controls #data-slider-value,#controls .numeric-slider-head output,#controls .factor-drag output{font-weight:700}
+#controls .matrix-display-cell.selected-cell,#controls .matrix-display-cell.operation-row{color:#176445}
+#controls .identity-grid,#controls .data-slider-scale,#controls .numeric-slider-scale,#controls .factor-drag-scale{font-weight:600}
+.rotation-controls{padding:11px 13px;border-top:1px solid #dce9e1;background:white}.rotation-axis-label{font-size:calc(10px * var(--text-scale,1.2));font-weight:700;color:#456e5b;margin-bottom:6px}.rotation-axis-buttons{display:flex;gap:6px;margin-bottom:12px}.rotation-axis-buttons button{flex:1;border:1px solid #dce8e0;border-radius:6px;padding:5px 7px;background:#f8fbf9;font:700 calc(11px * var(--text-scale,1.2)) var(--sans);color:#648372}.rotation-axis-buttons button[aria-pressed="true"]{border-color:#6ba78a;background:#e8f4ec;color:#236a47}.rotation-angle-head{display:flex;justify-content:space-between;align-items:center;font-size:calc(11px * var(--text-scale,1.2));font-weight:700;color:#365e49}.rotation-angle-head output{font:700 calc(16px * var(--text-scale,1.2)) var(--mono);color:#19704a}.rotation-angle-head output[data-sign="negative"]{color:#a76d5d}.rotation-controls input[type="range"]{display:block;width:100%;height:5px;margin:13px 0 9px;background:linear-gradient(to right,#ecd6cf 0%,#ecd6cf 49.5%,#9eafa5 49.5%,#9eafa5 50.5%,#c5e3d1 50.5%,#c5e3d1 100%)}.rotation-angle-scale{display:flex;justify-content:space-between;font:600 calc(9px * var(--text-scale,1.2)) var(--mono);color:#789184}.rotation-angle-scale span:first-child{color:#a7796b}.rotation-angle-note{font-size:calc(9px * var(--text-scale,1.2));color:#698475;margin-top:7px;font-weight:600}.rotation-derivation{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:center}.rotation-symbolic{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;border:1px solid #e1ebe5;background:#fff;border-radius:9px;min-width:0}.rotation-symbolic>.math-symbol{font-size:calc(20px * var(--text-scale,1.2))}.learning-column .rotation-symbolic .mini-matrix-view{max-width:none;width:100%;margin:0;padding:2px 9px}.learning-column .rotation-symbolic .mini-matrix-view span{font-size:calc(11px * var(--text-scale,1.2));padding:4px 2px;white-space:nowrap}.rotation-evaluation{font:calc(11px * var(--text-scale,1.2))/1.8 var(--mono);color:#4a715b;min-width:0}.rotation-evaluation .coordinate-rule{margin-top:7px}.rotation-evaluation>strong{color:#216747}
+@media(min-width:1101px) and (max-height:850px){.rotation-controls{padding:8px 10px}.rotation-axis-buttons{margin-bottom:8px}.rotation-axis-buttons button{padding-top:3px;padding-bottom:3px}.rotation-angle-note{margin-top:5px}}
+@media(max-width:780px){.rotation-derivation{grid-template-columns:1fr;gap:12px}.rotation-controls{padding:12px}.rotation-symbolic{padding:12px}}
+.rotation-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.rotation-axis-label{display:none}.rotation-axis-buttons{margin:0;gap:4px}.rotation-axis-buttons button{padding-left:4px;padding-right:4px;white-space:nowrap}.rotation-angle-head{grid-column:2;grid-row:1;gap:6px}.rotation-controls:not(.is-3d) .rotation-angle-head{grid-column:1/-1}.rotation-controls.is-3d .rotation-angle-head label{display:none}.rotation-controls>input,.rotation-angle-scale,.rotation-angle-note{grid-column:1/-1}.rotation-controls.is-3d .rotation-angle-note{display:none}
+.rotation-symbolic>.math-symbol{white-space:nowrap;flex-shrink:0}.learning-column .rotation-symbolic .mini-matrix-view{width:auto;min-width:0;flex:1}
+#controls .matrix-adjust-card .row-operation{margin:0;padding:10px 12px;background:white;border:0;border-top:1px solid #dce9e1;border-radius:0}#controls .matrix-adjust-card .row-operation-title{margin-bottom:8px;font-size:calc(11px * var(--text-scale,1.2));color:#365e49}.scale-input-head{display:flex;align-items:flex-end;gap:12px}.scale-input-head>.row-operation-fields{flex:1;min-width:0}.scale-input-head .row-operation-fields select{margin-top:3px}.scale-input-head .factor-drag-head{padding-bottom:4px}.scale-input-head .factor-drag-head>span{display:none}.scale-input-head output{font:700 calc(16px * var(--text-scale,1.2)) var(--mono);color:#19704a;white-space:nowrap}.scale-input-head output[data-sign="negative"]{color:#a76d5d}#controls .matrix-adjust-card .factor-drag{padding:0;border:0;margin:9px 0 0}#controls .matrix-adjust-card .factor-drag input[type="range"]{height:5px;margin:10px 0 8px}#controls .matrix-adjust-card .factor-drag-scale{font-size:calc(9px * var(--text-scale,1.2))}
+@media(min-width:1101px) and (max-height:850px){#controls .matrix-adjust-card .row-operation{padding:8px 10px}#controls .matrix-adjust-card .row-operation-title{margin-bottom:5px}.scale-input-head .row-operation-fields select{height:27px}}
+#controls .matrix-adjust-card .row-operation-title{display:none}.fraction-presets{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.fraction-presets button{min-width:0;border:1px solid #d8e6dd;border-radius:5px;background:#f8fbf9;padding:4px 1px;color:#426d55;font:700 calc(10px * var(--text-scale,1.2)) var(--mono);line-height:1.25}.fraction-presets button:hover{background:#edf6ef;border-color:#92bca2}.fraction-presets button[aria-pressed="true"]{color:#17643e;background:#e6f4e9;border-color:#6ea883}.fraction-presets button[data-factor-sign][aria-pressed="true"]{color:#9b5d4c;background:#fbefe9;border-color:#d7aa98}.scale-input-head output{font-size:calc(14px * var(--text-scale,1.2))}
+</style>
+<style id="pink-blue-theme">
+:root{--bg:#E8EDF9;--ink:#292650;--muted:#6C7093;--line:#D9DFF0;--green:#262277;--design-surface:#FFFFFF;--design-soft:#F2F4FC;--design-primary:#262277;--design-tint:#ECEBFA;--design-canvas:#FCFCFF;color-scheme:light}
+body{background:radial-gradient(ellipse at 12% 0%,#2622770b,transparent 43%),#E8EDF9;color:#292650}
+.topbar{background:#FFFFFFe8;border-color:#D9DFF0;backdrop-filter:blur(18px)}.brand-mark{background:#262277;color:#fff;box-shadow:0 6px 18px #26227725}.brand-name{letter-spacing:1px}.brand-en{letter-spacing:2.5px;color:#6C7093}.header-note{color:#6C7093}h1{letter-spacing:-.5px}h1 span{color:#262277}.intro p{color:#6C7093}.intro-formula{background:#ECEBFA;border-color:#D9DFF0;border-radius:18px}.intro-formula .equation{color:#262277}.intro-formula .caption{border-color:#D9DFF0;color:#6C7093}.type-open{background:#FFFFFF;border-color:#D9DFF0;color:#262277;border-radius:20px}
+.lesson-grid{gap:12px}.lesson{border-color:#D9DFF0;border-radius:18px;background:#FFFFFF;box-shadow:0 4px 14px #26345b03}.lesson:hover{border-color:#26227766;box-shadow:0 5px 18px #2622770d}.lesson[aria-pressed="true"]{background:#ECEBFA;border-color:#26227788;box-shadow:inset 3px 0 #262277}.lesson .lesson-icon{color:#262277;background:#ECEBFA;border-radius:10px}.lesson-description,.lesson-en{color:#6C7093}.lesson-title{color:#292650}.lesson-check{color:#262277}
+.workspace{background:#FFFFFF;border-color:#D9DFF0;border-radius:18px;box-shadow:0 14px 44px #26345b0a}.workspace-head{background:#FFFFFF;border-color:#D9DFF0}.workspace-title{color:#292650}.workspace-title small,.autosave{color:#6C7093}.small-square,.status-dot{background:#262277}.segmented{background:#F2F4FC;border-color:#D9DFF0;border-radius:9px}.segmented button{color:#6C7093}.segmented button[aria-pressed="true"]{background:#262277;color:#fff;box-shadow:none}
+.stage{background:radial-gradient(ellipse at 44% 44%,#4F78BD08,transparent 62%),#FCFCFF}.space-pill,.legend{background:#FFFFFFed;border-color:#D9DFF0;color:#6C7093}.space-pill strong,.hand-rule span{color:#292650}.stage-hint,.hand-rule{color:#6C7093}.legend-line{border-color:#4F78BD}.legend-line.original{border-color:#6C7093}.legend-line.vector{border-color:#BC608F}.icon-button{background:#FFFFFF;border-color:#D9DFF0;color:#6C7093}.icon-button:hover{background:#ECEBFA;color:#262277;border-color:#26227766}
+.control-panel{background:#F2F4FC;border-color:#D9DFF0;scrollbar-color:#D9DFF0 transparent}.control-title{color:#292650}.matrix-adjust-card{background:#FFFFFF;border-color:#D9DFF0;border-radius:18px;box-shadow:0 3px 12px #24365b03}.matrix-adjust-card>.matrix-editor-row{background:#FFFFFF}.matrix-brackets:before,.matrix-brackets:after{border-color:#6C7093}#controls .matrix-display-cell{background:#F2F4FC;border-color:#D9DFF0;color:#292650}#controls .matrix-display-cell.selected-cell,#controls .matrix-display-cell.operation-row{background:#ECEBFA;border-color:#26227766;color:#262277;box-shadow:inset 0 0 0 1px #26227722}#controls .math-symbol{color:#292650}#controls .fixed-origin{background:#FFFFFF;border-color:#D9DFF0;border-radius:9px}#controls .fixed-origin-copy,#controls .fixed-origin-copy strong,#controls .identity-grid{color:#6C7093}#controls .identity-grid{border-color:#D9DFF0}
+#controls .matrix-adjust-card .model-data-bar,#controls .matrix-adjust-card .row-operation,.rotation-controls{background:#FFFFFF;border-color:#D9DFF0}#controls .matrix-adjust-card select,#controls .row-operation-fields select,#controls .preset-select{background:#F2F4FC;border-color:#D9DFF0;color:#292650}#controls .small-note,#controls .matrix-adjust-hint,#controls .property-label,#controls .result-label,#controls .coordinate-editor>summary small{color:#6C7093}#controls #data-slider-value,.scale-input-head output,.rotation-angle-head,.rotation-angle-head output,#controls .row-operation-fields label{color:#262277}#controls #data-slider-value[data-sign="negative"],.scale-input-head output[data-sign="negative"],.rotation-angle-head output[data-sign="negative"]{color:#AA6C65}.rotation-axis-buttons button,.fraction-presets button{background:#F2F4FC;border-color:#D9DFF0;color:#6C7093}.rotation-axis-buttons button[aria-pressed="true"],.fraction-presets button[aria-pressed="true"]{background:#ECEBFA;border-color:#26227788;color:#262277}.fraction-presets button[data-factor-sign][aria-pressed="true"]{background:#FCF0EB;color:#AA6C65;border-color:#DDBBB0}.rotation-direction-note,.rotation-angle-note{color:#6C7093}
+.compact-editor,.precision-input,.property,.result-strip{background:#FFFFFF;border-color:#D9DFF0;border-radius:9px}#controls .compact-editor>summary,#controls .precision-input>summary{color:#292650}#controls .property-value,#controls .result-value{color:#292650}.numeric-slider-row{background:#FFFFFF;border-color:#D9DFF0}.matrix-row-tabs button,.number-input{background:#F2F4FC;border-color:#D9DFF0;color:#292650}.matrix-row-tabs button[aria-pressed="true"]{background:#ECEBFA;border-color:#262277;color:#262277}
+input[type="range"]{accent-color:#262277}input[type="range"]::-webkit-slider-thumb{background:#262277;border-color:#FFFFFF;box-shadow:0 0 0 1px #26227755}input[type="range"]::-moz-range-thumb{background:#262277;border-color:#FFFFFF}.rotation-controls input[type="range"],.matrix-adjust-card #data-slider,.numeric-slider-row input[type="range"],.factor-drag input[type="range"]{background:linear-gradient(to right,#E5CBD1 0%,#E5CBD1 49.5%,#6C7093 49.5%,#6C7093 50.5%,#26227744 50.5%,#26227744 100%)}.rotation-angle-scale,.factor-drag-scale,.data-slider-scale{color:#6C7093}
+.visual-toolbar,.transport{background:#FFFFFF;border-color:#D9DFF0}.frame-data{background:#F2F4FC}.frame-data-label,.frame-time{color:#6C7093}.frame-data-label strong{color:#292650}.frame-matrix-grid:before,.frame-matrix-grid:after{border-color:#6C7093}.frame-matrix-grid span{color:#292650}.frame-matrix-grid span.frame-changed{background:#4F78BD18;color:#4F78BD;box-shadow:inset 0 -2px #4F78BD55}.watch-button,.play-button,.apply-button{background:#262277;color:#fff}.watch-button:hover,.play-button:hover{background:#262277;filter:brightness(1.06)}.transport-label{color:#292650}.process-options label{color:#6C7093}.process-options small,.progress-row{color:#6C7093}.speed-select{background:#FFFFFF;border-color:#D9DFF0;color:#6C7093}
+.learning-column{background:#F2F4FC;border-color:#D9DFF0;scrollbar-color:#D9DFF0 transparent}.learning-column .process-heading h2,.learning-column .insight-heading{color:#292650}.process-mode,.process-column-title,.walkthrough-title{color:#6C7093}.learning-column .process-intro,.learning-column .insight-card p{color:#6C7093}.learning-column .process-intro strong{color:#292650}.learning-column .insight{border-color:#D9DFF0}.insight-icon{color:#262277;background:#ECEBFA}.rotation-symbolic,.walkthrough-box,.process-column,.coordinate-rule,.more-insights,.explanation{background:#FFFFFF;border-color:#D9DFF0}.learning-column .rotation-symbolic>.math-symbol{color:#292650}.mini-matrix-view:before,.mini-matrix-view:after{border-color:#6C7093}.learning-column .mini-matrix-view span,.basis-item,.rule-item,.coordinate-rule,.rotation-evaluation{color:#292650}.mini-matrix-view span.operation-row{background:#4F78BD16;color:#4F78BD;box-shadow:inset 0 -1px #4F78BD44}.row-arithmetic span{background:#FFFFFF;color:#4F78BD;border:1px solid #D9DFF0}.coordinate-rule strong,.rotation-evaluation>strong{color:#4F78BD}.more-insights summary,.learning-column .explanation summary{color:#6C7093}.explanation-body,.current-matrix{color:#6C7093}.current-matrix{background:#F2F4FC}.toast{background:#FFFFFF;color:#292650;border-color:#D9DFF0}
+@media(max-width:780px){.intro h1{font-size:calc(22px * var(--text-scale,1.2));line-height:1.5}.intro h1 span{display:inline-block}.eyebrow{font-size:10px;letter-spacing:1.6px}.matrix-editor-row{gap:9px}.matrix-editor-row>.math-symbol{white-space:nowrap;flex-shrink:0;font-size:calc(20px * var(--text-scale,1.2))}#controls .matrix-display-cell{font-size:calc(12px * var(--text-scale,1.2));padding:4px 2px;min-width:0;height:35px}.transport-top{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px 60px;gap:8px}.transport-top .watch-button{grid-column:1;grid-row:1;justify-content:center;white-space:nowrap}.transport-top .play-button{grid-column:2;grid-row:1}.transport-top #restart{grid-column:3;grid-row:1}.transport-top #speed{grid-column:4;grid-row:1;width:100%}.transport-top .transport-label{grid-column:1/4;grid-row:2;min-width:0;white-space:nowrap}.transport-top #show-result{grid-column:4;grid-row:2}.transport-top .icon-button{padding-left:4px;padding-right:4px;white-space:nowrap}.stage{height:380px}.stage-bottom{flex-wrap:wrap;gap:7px}.legend{width:100%;gap:12px}.view-actions{margin-left:auto}.view-actions .icon-button{white-space:nowrap;flex-shrink:0}.learning-column .coordinate-rule{font-size:calc(10.5px * var(--text-scale,1.2))}}
+@media(max-width:600px){.learning-column .matrix-walkthrough{grid-template-columns:1fr;gap:8px}.learning-column .walkthrough-sign{line-height:1.1;font-size:20px}.learning-column .walkthrough-title{min-height:0;margin-bottom:8px;font-size:12px}.learning-column .walkthrough-box{padding:12px}.learning-column .matrix-walkthrough .mini-matrix-view{width:100%;max-width:230px}.learning-column .matrix-walkthrough .mini-matrix-view span{font-size:calc(12px * var(--text-scale,1.2));padding:5px 2px;white-space:nowrap}.row-arithmetic{flex-direction:column}.row-arithmetic span{align-self:flex-start}}
+
+body{background:radial-gradient(ellipse at 100% 0%,#FFCEE3 0%,#FFCEE300 56%),radial-gradient(ellipse at 0% 100%,#262277 0%,#26227700 60%),linear-gradient(120deg,#678EC9 0%,#829FD1 40%,#A3AFDB 70%,#FFCEE3 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E");z-index:-1}
+.topbar{background:#FFFFFFD9;border-color:#FFFFFF8C}.brand-mark{background:linear-gradient(145deg,#678EC9,#262277);box-shadow:0 5px 20px #26227724}.brand-name{color:#262277}.type-open{background:#FFFFFF9C;border-color:#FFFFFFC9;color:#262277}.intro{padding:12px 19px;background:linear-gradient(110deg,#FFFFFFBE,#FFFFFF73);border:1px solid #FFFFFFAE;border-radius:18px;box-shadow:0 8px 26px #26227708;backdrop-filter:blur(18px)}h1{color:#262277}h1 span{background:linear-gradient(100deg,#5177B7,#262277);background-clip:text;-webkit-background-clip:text;color:transparent}.intro p{color:#555C86}.intro-formula{background:#FFFFFF70;border-color:#FFFFFF9C}.intro-formula .equation{color:#262277}.intro-formula .caption{color:#6C7093;border-color:#BEC7E2}.header-note{color:#4C5687}
+.lesson{background:#FFFFFFDE;border-color:#FFFFFFC7;box-shadow:0 7px 24px #26227708;backdrop-filter:blur(12px)}.lesson[aria-pressed="true"]{background:linear-gradient(115deg,#FCE2EF,#EAF0FE);border-color:#FFFFFFD9;box-shadow:inset 3px 0 #262277,0 6px 24px #26227712}.lesson .lesson-icon{background:#FFFFFFAF;color:#49458D}.workspace{background:#FFFFFFD9;border-color:#FFFFFFBA;box-shadow:0 18px 54px #2622771A;backdrop-filter:blur(24px)}.workspace-head{background:#FFFFFFE0;border-color:#DDE2F080}.stage{background:radial-gradient(ellipse at 90% 10%,#FFCEE329,transparent 52%),radial-gradient(ellipse at 20% 90%,#678EC912,transparent 58%),#FCFCFF}.control-panel{background:linear-gradient(150deg,#FFF7FCEB,#EFF3FEEB);border-color:#DCE1F0}.learning-column{background:linear-gradient(115deg,#F4F5FEEB,#FFF8FCEB)}
+.matrix-adjust-card,#controls .fixed-origin,.compact-editor,.precision-input,.property,.result-strip,.coordinate-rule,.rotation-symbolic,.walkthrough-box,.more-insights,.explanation{background:#FFFFFFE8;border-color:#DEE2F1}.matrix-adjust-card>.matrix-editor-row{background:linear-gradient(145deg,#FFFFFF,#F8F5FD)}#controls .matrix-display-cell{background:#F5F6FD;color:#34336C}#controls .matrix-display-cell.selected-cell,#controls .matrix-display-cell.operation-row{background:linear-gradient(125deg,#FFCEE36E,#678EC91A);border-color:#8494CB;color:#262277;box-shadow:inset 0 0 0 1px #678EC91F}.segmented button[aria-pressed="true"],.watch-button,.play-button,.apply-button{background:linear-gradient(110deg,#262277,#526EB8);color:#fff}.watch-button:hover,.play-button:hover{background:linear-gradient(110deg,#35318A,#678EC9)}.rotation-axis-buttons button[aria-pressed="true"],.fraction-presets button[aria-pressed="true"]{background:linear-gradient(110deg,#FFCEE37D,#DDE7FA);border-color:#A1ADD4;color:#262277}.fraction-presets button[data-factor-sign][aria-pressed="true"]{background:#FFCEE388;color:#93426B;border-color:#D9A5BF}
+#controls .rotation-controls input[type="range"],#controls .factor-drag input[type="range"],#controls .matrix-adjust-card #data-slider{background:linear-gradient(90deg,#FFCEE3 0%,#FFCEE3 49.5%,#8D8AB3 49.5%,#8D8AB3 50.5%,#678EC9 50.5%,#678EC9 100%)}input[type="range"]::-webkit-slider-thumb{background:#262277;border-color:#fff;box-shadow:0 0 0 1px #A4AED6}#controls .numeric-slider-head,#controls .numeric-slider-head output,#controls .numeric-slider-head label,#controls .matrix-row-tabs button,#controls .render-options{color:#57548B}.rotation-angle-head output[data-sign="negative"],.scale-input-head output[data-sign="negative"]{color:#A74D7D}.frame-data{background:linear-gradient(110deg,#F0F4FD,#F7F4FC)}.frame-matrix-grid span.frame-changed{color:#3E69AC;background:#678EC91A;box-shadow:inset 0 -2px #678EC94D}.insight-icon{background:#FFCEE380;color:#5B5597}.row-arithmetic span{background:#FFFFFFCF;border-color:#DEE2F1}.space-pill,.legend{background:#FFFFFFE8;border-color:#E0E4F1}
+@media(max-width:780px){.intro{padding:15px}.intro h1{font-size:calc(21px * var(--text-scale,1.2))}.intro .eyebrow{color:#64659A}.workspace{backdrop-filter:none}.topbar{backdrop-filter:blur(16px)}}
+</style>
+<style id="adopted-layout">
+@media(min-width:1101px) and (min-height:851px) and (max-height:1000px){.control-panel{padding:12px 16px;gap:9px}.control-panel .fixed-origin{padding-top:3px;padding-bottom:3px}.control-panel .control-title{margin-bottom:6px}.matrix-adjust-card>.matrix-editor-row{padding-top:6px;padding-bottom:6px}#controls .matrix-adjust-card .row-operation{padding-top:8px;padding-bottom:8px}}
+#controls #matrix-properties{margin:10px 0 0!important}
+.dimension-notice{position:absolute;top:0;left:0;z-index:5;padding:8px 15px;border:1px solid #DCA5C2;border-radius:10px;background:#FFF8FCF2;box-shadow:0 3px 12px #77275612;color:#8E3268;font:700 calc(24px * var(--text-scale,1.2))/1.4 var(--sans);letter-spacing:2px;white-space:nowrap;pointer-events:none}
+</style>
+<!-- Theme: pink-blue gradient, based on the user palette #FFCEE3 / #678EC9 / #262277. -->
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M5 19V7l8-4 8 4v12l-8 4-8-4Z" stroke="currentColor" stroke-width="1.3"/><path d="m5 7 8 4 8-4M13 11v12M5 19l8-4 8 4" stroke="currentColor" stroke-width="1.3"/><path d="M13 3v12" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/></svg></div><div><div class="brand-name">向量之间</div><div class="brand-en">LINEAR ALGEBRA LAB</div></div></div>
+  <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
+</div></header>
+<main>
+<section class="intro" aria-label="实验室简介"><div><div class="eyebrow">EXPLORE THE GEOMETRY OF MATRICES</div><h1>让抽象的变换，<span>变得清晰可见。</span></h1><p>从固定单位矩阵出发，拖动设置变换后的目标数据，观察空间如何变化。</p></div><div class="intro-formula" aria-hidden="true"><span class="equation">I → M(t) → M</span><span class="caption">不止是数字运算<br>也是空间的重新塑造</span></div></section>
+<nav class="lesson-grid" aria-label="选择知识点">
+  <button class="lesson" data-lesson="rotation" aria-pressed="true"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M22.8 10a9 9 0 1 0 1 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M23 4v6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10v5l4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><span class="lesson-title">旋转<span class="lesson-en">ROTATION</span></span><span class="lesson-description">改变方向，保持长度</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
+  <button class="lesson" data-lesson="scale" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="15" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M5 11V5h20v20h-6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><path d="m13 17 9-9m-5 0h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">缩放<span class="lesson-en">ROW SCALING</span></span><span class="lesson-description">选择一行，乘以非零数 k</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
+  <button class="lesson" data-lesson="shear" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 24V8h15v16H5Z" stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" stroke-dasharray="3 3"/><path d="m5 24 7-16h14l-7 16H5Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 4h11m-3-2 3 2-3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">剪切<span class="lesson-en">SHEAR</span></span><span class="lesson-description">让形状倾斜，保持面积或体积</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
+</nav>
+<section class="workspace" aria-label="矩阵变换交互实验">
+  <div class="workspace-head"><div class="workspace-title"><span class="small-square"></span>几何演示空间<small id="type-badge">旋转变换</small></div><div class="workspace-tools"><span class="autosave"><i class="status-dot"></i><span id="input-status">矩阵已应用</span></span><div class="segmented" aria-label="选择矩阵阶数"><button data-dim="2" aria-pressed="true">2 × 2</button><button data-dim="3" aria-pressed="false">3 × 3</button></div></div></div>
+  <div class="workspace-body"><div class="visual-column">
+    <div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="二维线性变换演示。可拖动橙色原向量端点，滚轮缩放。图下提供数值结果。"></canvas>
+      <div class="dimension-notice" id="dimension-notice" role="status" aria-live="polite" aria-atomic="true" hidden>降维</div>
+      <div class="stage-top"><div class="space-pill"><strong id="space-symbol">ℝ²</strong><span id="space-name">二维笛卡尔坐标系</span></div><div class="stage-hint" id="stage-hint">拖动橙色端点调整向量 · 滚轮缩放</div></div>
+      <div class="hand-rule" id="hand-rule" hidden><span>x × y = z</span>右手定则</div>
+      <div class="stage-bottom"><div class="legend"><span class="legend-item"><i class="legend-line original"></i>原始图形</span><span class="legend-item"><i class="legend-line"></i>当前变换</span><span class="legend-item"><i class="legend-line vector"></i>原向量 v</span></div><div class="view-actions"><button class="icon-button" id="zoom-out" aria-label="缩小视图">−</button><button class="icon-button" id="zoom-in" aria-label="放大视图">＋</button><button class="icon-button" id="fit-view" title="恢复默认观察视角">复位</button><button class="icon-button view-extra" id="top-view" hidden>俯视</button></div></div>
+    </div>
+    <div class="model-data-bar"><span class="model-data-title">选中数据</span><select id="data-target" aria-label="选择要调节的矩阵元素"></select><input type="range" id="data-slider" min="-4" max="4" step=".05" value="2" aria-label="拖动修改所选矩阵元素"><output id="data-slider-value">2</output><div class="data-slider-scale"><span id="data-slider-min">−4</span><span>0</span><span id="data-slider-max">+4</span></div></div>
+    <div class="frame-data"><div class="frame-data-heading"><div class="frame-data-label"><strong>实时变化矩阵</strong><span id="frame-matrix-title">当前模型矩阵 M(t)</span><span class="frame-time" id="frame-time">t = 0.00 · 高亮变化元素</span></div></div><div class="frame-matrix-grid" id="frame-matrix-grid" aria-label="与动画及进度条同步的实时矩阵"></div><div class="frame-data-summary" id="frame-data-summary"></div></div>
+    <div class="transport"><div class="transport-top"><button class="watch-button" id="watch-process"><span aria-hidden="true">▶</span>观看变化过程</button><button class="play-button" id="play" aria-label="观看变化过程"></button><div class="transport-label"><b id="play-label">已显示变换结果</b><span id="phase-label">目标矩阵 M · 保持静止</span></div><button class="icon-button" id="show-result" title="直接显示变换后的静止结果">静态结果</button><button class="icon-button" id="restart" aria-label="从单位矩阵重新观看变化过程" title="从单位矩阵重新观看变化过程">↺</button><select class="speed-select" id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div class="process-options"><label><input id="process-loop" type="checkbox">往返循环</label><small>默认显示静止结果；按需播放 I → M，或拖动下方进度查看。</small></div><div class="progress-row"><span>单位矩阵 I</span><input type="range" id="progress" min="0" max="1000" value="1000" aria-label="手动查看变换过程，拖动后暂停"><span>目标矩阵 M</span></div></div>
+    <div class="live-bar"><span class="live-label">LIVE OUTPUT</span><span class="live-equation" id="live-output">v(t) = (2, 1)</span><span class="live-progress" id="live-progress">t = 0.00</span></div>
+  </div>
+  <aside class="learning-column" id="learning-column" aria-label="底部矩阵推导与几何说明"></aside>
+  <form class="control-panel" id="controls" novalidate>
+    <div class="slider-input-notice"><strong>滑块设置变换后的目标数据</strong>初始矩阵固定为 I。向左为负、向右为正；拖动直接更新目标矩阵 M，行倍乘 k 跳过 0。</div>
+    <div class="fixed-origin"><div class="fixed-origin-copy"><strong>固定起点 I · 单位长度</strong></div><div class="identity-grid" id="identity-grid" aria-label="不可编辑的初始单位矩阵"></div></div>
+    <section id="matrix-editor-section"><div class="control-title"><span class="step-number">01</span><span id="matrix-input-title">目标矩阵</span> <i>M</i><span class="small-note" id="matrix-size">2 × 2</span></div><select class="preset-select" id="preset" aria-label="选择该知识点的目标矩阵示例"></select>
+      <div class="rotation-controls" id="rotation-controls" hidden><div id="rotation-axis-control"><div class="rotation-axis-label">旋转轴</div><div class="rotation-axis-buttons" role="group" aria-label="选择三维旋转轴"><button type="button" data-rotation-axis="x" aria-pressed="false">绕 x 轴</button><button type="button" data-rotation-axis="y" aria-pressed="false">绕 y 轴</button><button type="button" data-rotation-axis="z" aria-pressed="true">绕 z 轴</button></div></div><div class="rotation-angle-head"><label for="rotation-degrees">旋转角度 θ</label><output id="rotation-degrees-value" for="rotation-degrees">+90°</output></div><input id="rotation-degrees" type="range" min="-360" max="360" step="1" value="90" aria-label="设置旋转角度，负360度至正360度"><div class="rotation-angle-scale"><span>−360°</span><span>−180°</span><span>0°</span><span>180°</span><span>360°</span></div><div class="rotation-angle-note" id="rotation-direction-note">正角逆时针，负角顺时针</div></div>
+      <div class="row-operation" id="row-operation" hidden><div class="row-operation-title">行倍乘：Rᵢ ← kRᵢ，k ≠ 0</div><div class="row-operation-fields" style="grid-template-columns:1fr"><label>选择要乘的行<select id="row-index" aria-label="选择行倍乘的行"></select></label></div><div class="factor-drag"><div class="factor-drag-head"><span>拖动改变倍乘系数</span><output id="row-factor-output">k = 2</output></div><input id="row-factor-range" type="range" min="-4" max="4" step=".05" value="2" aria-label="拖动修改行倍乘系数 k，自动跳过零"><div class="factor-drag-scale"><span id="row-factor-min">−4</span><span>k ≠ 0</span><span id="row-factor-max">4</span></div><div class="factor-drag-note">拖动即刻更新目标，松开后保持静止。</div></div><details class="precision-input" id="factor-precise"><summary>精确输入 k / 常用数值</summary><div class="row-operation-fields"><label>常用值<select id="row-factor-choice" aria-label="选择非零倍数 k"><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="-1/2">−1/2</option><option value="-1">−1</option><option value="-2">−2</option><option value="-3">−3</option><option value="custom">自定义</option></select></label><label id="row-custom-factor" hidden>自定义非零数 k（支持分数）<input id="row-factor" type="text" inputmode="decimal" value="2" autocomplete="off" aria-label="行倍乘的自定义非零倍数"></label></div><div class="row-shortcuts"><span>试一试</span><button type="button" data-factor="2">×2</button><button type="button" data-factor="1/2">×1/2</button><button type="button" data-factor="-1">×(−1)</button></div></details><p class="row-operation-hint" id="row-operation-hint">整行的每一个元素都乘 k，其余行保持不变。</p></div>
+      <div class="matrix-editor-row"><span class="math-symbol">M =</span><div class="matrix-brackets"><div class="matrix-display-grid" id="matrix-display-grid" aria-label="变换后目标矩阵，点击元素可选中对应滑块"></div></div></div><div class="matrix-row-tabs" id="matrix-row-tabs" role="group" aria-label="选择要拖动编辑的目标矩阵行"></div><div class="numeric-slider-group" id="matrix-slider-groups"></div><details class="precision-input" id="matrix-precise"><summary>精确输入目标矩阵（小数 / 分数）</summary><div class="matrix-editor-row"><span class="math-symbol">M =</span><div class="matrix-brackets"><div class="matrix-grid" id="matrix-grid"></div></div></div><div class="input-footnote">这里设置变换后的结果，初始矩阵 I 始终不变。</div></details><div class="matrix-meaning" id="matrix-meaning">每一列是一个单位基向量变换后的目标坐标。</div></section>
+    <div class="divider"></div>
+    <section><div class="control-title"><span class="step-number">02</span>变换后坐标 <i>Me₁</i><span class="small-note">同步第 1 列</span></div><div class="numeric-slider-group vector-slider-group" id="vector-slider-group"></div><details class="precision-input" id="vector-precise"><summary>精确输入变换后的坐标</summary><div class="vector-grid" id="vector-grid"></div></details><div class="vector-precision-note">初始 e₁ 固定为单位向量。拖动这里设置 e₁ 的目标坐标，并同步修改目标矩阵 M 的第 1 列。</div></section>
+    <div class="controls-bottom"><p class="error-message" id="error" role="alert"></p><button class="apply-button" id="apply" type="submit" hidden><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m5 3 7 5-7 5V3Z" fill="currentColor"/></svg><span id="apply-label">应用精确输入</span></button>
+      <div class="matrix-properties" style="margin-top:16px"><div class="property"><div class="property-label" id="det-label">目标行列式 det(M)</div><div class="property-value" id="det-value">1</div></div><div class="property"><div class="property-label">当前秩 → 目标秩</div><div class="property-value" id="rank-value">2 <small>→</small> 2</div></div></div>
+      <div class="result-strip" style="margin-top:10px"><div class="result-label" id="result-label">最终结果 · Av</div><div class="result-value" id="result">(-1, 2)</div></div><div class="render-options" style="margin-top:13px"><label><input type="checkbox" id="show-shape" checked>参考图形</label><label><input type="checkbox" id="show-basis" checked>基向量</label><label><input type="checkbox" id="show-grid" checked>网格</label></div>
+    </div>
+  </form></div>
+</section>
+<section class="process-panel" aria-label="输入与变换过程"><div class="process-heading"><h2>从输入看懂变换<span class="process-pending" id="process-pending" hidden>待应用预览</span></h2><span class="process-mode" id="process-mode">矩阵的每一行，决定一个输出坐标</span></div><div id="process-body"></div></section>
+<section class="insight" aria-label="几何意义解释">
+  <article class="insight-card"><div class="insight-heading"><span class="insight-icon">↗</span><span id="insight-title-1">方向改变，长度不变</span></div><p id="insight-1"></p></article>
+  <article class="insight-card"><div class="insight-heading"><span class="insight-icon">▱</span><span id="insight-title-2">面积与行列式</span></div><p id="insight-2"></p></article>
+  <article class="insight-card"><div class="insight-heading"><span class="insight-icon">i</span><span id="insight-title-3">试着观察</span></div><p id="insight-3"></p></article>
+</section>
+<details class="explanation" id="math-details"><summary>展开计算过程与动画说明</summary><div class="explanation-body"><div id="calculation"></div><div class="current-matrix" id="current-matrix"></div><div id="animation-note"></div><div>数值秩使用相对容差 10⁻⁹（以 1 为最小尺度）。参考模型为边长 1 的单位正方形／单位立方体；目标矩阵 M 的面积／体积缩放倍数为 |det(M)|；起点始终为固定单位矩阵 I。</div></div></details>
+<footer class="footer"><span class="footer-left"><i class="status-dot"></i>纯本地运行 · 无需安装或联网 · 支持键盘 Tab 操作</span><span>向量之间 / 线性代数小组作业 · 矩阵输入模式</span></footer>
+</main>
+<dialog class="type-dialog" id="typography-dialog" aria-labelledby="typography-title">
+  <div class="type-dialog-head"><div><h2 id="typography-title">选一种喜欢的字体</h2><p>点击预览卡片，即可应用到页面。</p></div><button class="type-close" id="typography-close" aria-label="关闭字体选择">×</button></div>
+  <div class="type-grid" id="type-grid" aria-label="字体方案"></div>
+  <div class="type-size"><span class="type-size-label">页面字号</span><div class="type-sizes" role="group" aria-label="选择页面字号"><button data-text-scale="1">标准 100%</button><button data-text-scale="1.2" aria-pressed="true">放大 120%</button><button data-text-scale="1.35">更大 135%</button></div></div>
+  <p class="type-remember">离线可用 · 自动记住本机选择</p>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $ = function(id){return document.getElementById(id);};
+const names={rotation:'旋转',scale:'缩放',shear:'剪切',custom:'自定义'};
+const state={dim:2,lesson:'rotation',matrix:[[0,-1],[1,0]],vector:[1,0],running:false,dirty:false,phase:2,progress:1,speed:1,yaw:.72,pitch:.55,zoom:1,width:0,height:0,ratio:1,showShape:true,showBasis:true,showGrid:true,targetRank:2,animation:'rotation',current:[[0,-1],[1,0]],target:[0,1],quaternion:null,lastFrame:0,uiTime:0,presetList:[],rowMode:false,rowBase:null,rowIndex:0,rowFactor:2,focusCell:null,pending:null,dataTarget:'v:0',sliderEditing:false,matrixSliderRow:0,viewMode:'result',loopPlayback:false};
+const canvas=$('scene'),pen=canvas.getContext('2d');
+const colors={"green":"#4F78BD","orange":"#BC608F","gray":"#6C7093","x":"#C86E9E","y":"#638EA8","z":"#5C58A0","text":"#6C7093"};
+const typefaces=[
+  {id:'noto',name:'Noto 黑体',tag:'现代清晰',family:'"Noto Sans SC","Microsoft YaHei",sans-serif'},
+  {id:'dengxian',name:'等线',tag:'简洁轻盈',family:'DengXian,"Microsoft YaHei",sans-serif'},
+  {id:'serif',name:'Noto 宋体',tag:'书卷气质',family:'"Noto Serif SC",SimSun,serif'},
+  {id:'kaiti',name:'楷体',tag:'柔和手写',family:'KaiTi,STKaiti,serif'}
+];
+const typography={font:'noto',scale:1.2};
+let matrixInputs=[],vectorInputs=[],frameCells=[],matrixReadouts=[],matrixRowTabs=[],matrixRowGroups=[],matrixSliderInputs=[],matrixSliderOutputs=[],vectorSliderInputs=[],vectorSliderOutputs=[],drag=null,toastTimer;
+let view={x:0,y:0,scale:60};
+function applyTypography(save=true){
+  const font=typefaces.find(function(item){return item.id===typography.font;})||typefaces[0];typography.font=font.id;
+  document.documentElement.style.setProperty('--sans',font.family);document.documentElement.style.setProperty('--text-scale',String(typography.scale));
+  document.documentElement.dataset.pageTextSize=typography.scale>=1.35?'larger':'normal';
+  document.querySelectorAll('[data-typeface]').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.typeface===font.id));});
+  document.querySelectorAll('[data-text-scale]').forEach(function(button){button.setAttribute('aria-pressed',String(Number(button.dataset.textScale)===typography.scale));});
+  if(save){try{localStorage.setItem('linear-lab-typography',JSON.stringify(typography));}catch(error){}}
+  if(state.width>0)requestAnimationFrame(resize);
+}
+function setupTypography(){
+  try{const saved=JSON.parse(localStorage.getItem('linear-lab-typography'));if(saved&&typefaces.some(function(item){return item.id===saved.font;}))typography.font=saved.font;if(saved&&[1,1.2,1.35].includes(saved.scale))typography.scale=saved.scale;}catch(error){}
+  typefaces.forEach(function(font){const button=document.createElement('button');button.className='type-choice';button.type='button';button.dataset.typeface=font.id;button.style.setProperty('--preview-font',font.family);button.innerHTML='<span class="type-choice-name">'+font.name+' · '+font.tag+'</span><span class="type-choice-title">让线性代数，看得见。</span><span class="type-choice-copy">从单位矩阵出发，观察空间如何变化。</span><span class="type-choice-formula">M = [aᵢⱼ]　·　M(t)e₁</span>';button.addEventListener('click',function(){typography.font=font.id;applyTypography();});$('type-grid').append(button);});
+  $('typography-open').addEventListener('click',function(){$('typography-dialog').showModal();});$('typography-close').addEventListener('click',function(){$('typography-dialog').close();});
+  $('typography-dialog').addEventListener('click',function(event){if(event.target!==this)return;const r=this.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)this.close();});
+  document.querySelectorAll('[data-text-scale]').forEach(function(button){button.addEventListener('click',function(){typography.scale=Number(button.dataset.textScale);applyTypography();});});applyTypography(false);
+}
+function identity(n){return Array.from({length:n},function(_,i){return Array.from({length:n},function(_,j){return i===j?1:0;});});}
+function unitVector(n){const v=Array(n).fill(0);v[0]=1;return v;}
+function rotationMatrix(dim,axis,degrees){
+  const angle=degrees*Math.PI/180;
+  const clean=function(value){return Math.abs(value)<1e-12?0:Math.abs(value-1)<1e-12?1:Math.abs(value+1)<1e-12?-1:value;};
+  const c=clean(Math.cos(angle)),s=clean(Math.sin(angle));
+  if(dim===2)return[[c,-s],[s,c]];
+  if(axis==='x')return[[1,0,0],[0,c,-s],[0,s,c]];
+  if(axis==='y')return[[c,0,s],[0,1,0],[-s,0,c]];
+  return[[c,-s,0],[s,c,0],[0,0,1]];
+}
+function matchingRotationIntent(){
+  const intent=state.rotationIntent;if(!intent||intent.dim!==state.dim||!Number.isFinite(intent.degrees))return null;
+  const expected=rotationMatrix(intent.dim,intent.axis,intent.degrees);
+  return expected.every(function(row,i){return row.every(function(value,j){return close(value,state.matrix[i][j],1e-8);});})?intent:null;
+}
+function inferRotationIntent(){
+  if(state.lesson!=='rotation'||!isRotation(state.matrix))return null;
+  const saved=matchingRotationIntent();if(saved)return saved;
+  const A=state.matrix,axes=state.dim===2?['z']:['z','x','y'];
+  for(const axis of axes){
+    const radians=axis==='x'?Math.atan2(A[2][1],A[1][1]):axis==='y'?Math.atan2(A[0][2],A[0][0]):Math.atan2(A[1][0],A[0][0]);
+    const degrees=radians*180/Math.PI,expected=rotationMatrix(state.dim,axis,degrees);
+    if(expected.every(function(row,i){return row.every(function(value,j){return close(value,A[i][j],1e-8);});}))return{dim:state.dim,axis:axis,degrees:degrees};
+  }
+  return null;
+}
+function syncRotationUI(){
+  state.rotationIntent=inferRotationIntent();const rotation=state.rotationIntent,active=!!rotation;
+  const parameterMode=active||state.rowMode;
+  $('preset').hidden=state.lesson==='rotation'||state.rowMode;
+  $('rotation-controls').hidden=!active;document.querySelector('.matrix-adjust-card .model-data-bar').hidden=parameterMode;
+  $('row-editor').hidden=false;$('matrix-precise').hidden=false;$('coordinate-editor').hidden=parameterMode;$('factor-precise').hidden=!state.rowMode;
+  $('row-editor').querySelector('summary').textContent=parameterMode?'修改矩阵元素':'逐行调节';
+  const hint=document.querySelector('.matrix-adjust-hint');hint.hidden=state.rowMode;hint.textContent=parameterMode?'点击矩阵元素，也可直接修改':'点击矩阵元素，拖动调节';
+  matrixReadouts.forEach(function(cell){cell.title='点击修改此元素';});
+  if(!active)return;
+  $('rotation-axis-control').hidden=state.dim!==3;$('rotation-controls').classList.toggle('is-3d',state.dim===3);$('rotation-degrees').value=String(rotation.degrees);
+  $('rotation-degrees').setAttribute('aria-valuetext',fmt(rotation.degrees,2)+'度');$('rotation-degrees-value').textContent=signedValue(rotation.degrees)+'°';$('rotation-degrees-value').dataset.sign=rotation.degrees<0?'negative':'positive';
+  $('rotation-direction-note').textContent=state.dim===2?'正角逆时针，负角顺时针':'正角遵循右手定则';
+  document.querySelectorAll('[data-rotation-axis]').forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.rotationAxis===rotation.axis));});
+}
+function setRotationTarget(axis,degrees,dragging=false){
+  if(!['x','y','z'].includes(axis)||!Number.isFinite(degrees)||Math.abs(degrees)>360)return;
+  state.lesson='rotation';state.rowMode=false;state.rotationIntent={dim:state.dim,axis:state.dim===2?'z':axis,degrees:degrees};
+  state.matrix=rotationMatrix(state.dim,state.rotationIntent.axis,degrees);applyMatrix(false);state.sliderEditing=dragging;
+}
+function setupLearningLayout(){
+  const host=$('learning-column'),process=document.querySelector('.process-panel'),insight=document.querySelector('.insight');
+  const cards=Array.from(insight.querySelectorAll('.insight-card'));
+  const more=document.createElement('details');more.className='more-insights';more.id='more-insights';
+  const summary=document.createElement('summary');summary.textContent='展开行列式与更多说明';more.append(summary);
+  cards.slice(1).forEach(function(card){more.append(card);});insight.append(more,$('math-details'));
+  cards[0].setAttribute('aria-label','核心几何说明');
+  process.querySelector('h2').childNodes[0].nodeValue='矩阵推导';
+  host.append(process,insight);host.parentElement.append(host);
+  const visual=document.querySelector('.visual-column'),toolbar=document.createElement('div');toolbar.className='visual-toolbar';
+  toolbar.append(document.querySelector('.frame-data'),document.querySelector('.transport'));visual.append(toolbar);
+  const controls=$('controls'),bottom=controls.querySelector('.controls-bottom');
+  const matrixSection=$('matrix-editor-section'),card=document.createElement('div');card.className='matrix-adjust-card';card.id='matrix-adjust-card';
+  const hint=document.createElement('div');hint.className='matrix-adjust-hint';hint.textContent='点击矩阵元素，拖动调节';
+  card.append($('matrix-display-grid').closest('.matrix-editor-row'),hint,document.querySelector('.model-data-bar'),$('rotation-controls'));matrixSection.insertBefore(card,$('row-operation'));
+  card.append($('row-operation'));
+  const scaleHead=document.createElement('div');scaleHead.className='scale-input-head';scaleHead.append($('row-operation').querySelector('.row-operation-fields'),$('row-operation').querySelector('.factor-drag-head'));$('row-operation').insertBefore(scaleHead,$('row-operation').querySelector('.factor-drag'));
+  const fractions=document.createElement('div');fractions.className='fraction-presets';fractions.id='fraction-presets';fractions.setAttribute('role','group');fractions.setAttribute('aria-label','常用分数倍数，± 切换正负');
+  ['1/4','1/3','1/2','2/3','3/4','3/2'].forEach(function(value){const button=document.createElement('button');button.type='button';button.dataset.factor=value;button.dataset.fraction='true';button.textContent=value;button.title='设为 '+value+' 倍，保留当前正负方向';button.setAttribute('aria-label',button.title);fractions.append(button);});
+  const sign=document.createElement('button');sign.type='button';sign.dataset.factorSign='true';sign.textContent='±';sign.title='切换当前倍数的正负';sign.setAttribute('aria-label',sign.title);fractions.append(sign);$('row-operation').querySelector('.factor-drag').append(fractions);
+  const fractionChoices=['1/4','1/3','1/2','2/3','3/4','3/2','1','2','3','4','-1/4','-1/3','-1/2','-2/3','-3/4','-3/2','-1','-2','-3','-4'];$('row-factor-choice').replaceChildren();fractionChoices.forEach(function(value){const option=document.createElement('option');option.value=value;option.textContent=value.replace('-','−');$('row-factor-choice').append(option);});const customFactor=document.createElement('option');customFactor.value='custom';customFactor.textContent='自定义';$('row-factor-choice').append(customFactor);
+  const rows=document.createElement('details');rows.className='compact-editor';rows.id='row-editor';
+  const rowsSummary=document.createElement('summary');rowsSummary.textContent='逐行调节';
+  const rowsBody=document.createElement('div');rowsBody.className='compact-editor-body';rowsBody.append($('matrix-row-tabs'),$('matrix-slider-groups'));rows.append(rowsSummary,rowsBody);matrixSection.insertBefore(rows,$('matrix-precise'));
+  matrixSection.insertBefore($('factor-precise'),rows);
+  const properties=document.querySelector('.matrix-properties');properties.id='matrix-properties';card.insertAdjacentElement('afterend',properties);
+  const coordinateSection=$('vector-slider-group').closest('section'),coordinates=document.createElement('details');coordinates.className='compact-editor coordinate-editor';coordinates.id='coordinate-editor';
+  const coordinateSummary=document.createElement('summary');coordinateSummary.innerHTML='目标坐标 Me₁ <small>同步第 1 列</small>';
+  const coordinateBody=document.createElement('div');coordinateBody.className='compact-editor-body';coordinateBody.append($('vector-slider-group'),$('vector-precise'));coordinates.append(coordinateSummary,coordinateBody);coordinateSection.replaceWith(coordinates);
+  const explanations=$('math-details').querySelector('.explanation-body');explanations.append($('matrix-meaning'),$('row-operation-hint'),document.querySelector('.slider-input-notice'));
+  $('matrix-precise').querySelector('summary').textContent='精确输入矩阵';$('vector-precise').querySelector('summary').textContent='精确输入坐标';$('factor-precise').querySelector('summary').textContent='精确输入 k';
+  document.querySelector('.row-operation-title').textContent='Rᵢ ← kRᵢ · k ≠ 0';document.querySelector('.row-operation-fields label').firstChild.nodeValue='选行 · Rᵢ ← kRᵢ';document.querySelector('.factor-drag-head span').textContent='倍数 k';
+  bottom.append(document.querySelector('.live-bar'));
+}
+function multiply(A,v){return A.map(function(row){return row.reduce(function(sum,x,j){return sum+x*v[j];},0);});}
+function copyMatrix(A){return A.map(function(row){return row.slice();});}
+function scaleRow(A,index,k){return A.map(function(row,i){return row.map(function(x){return i===index?x*k:x;});});}
+function sourceMatrix(){return identity(state.dim);}
+function sourceVector(){return unitVector(state.dim);}
+function editorMatrix(){return state.matrix;}
+function rowExamples(n){
+  const base=identity(n);
+  return [{name:'第 1 行 × 2 · 拉伸',base:copyMatrix(base),row:0,k:2,A:scaleRow(base,0,2)},
+    {name:'第 2 行 × 1/2 · 压缩',base:copyMatrix(base),row:1,k:.5,A:scaleRow(base,1,.5)},
+    {name:'第 1 行 × (−1) · 反向',base:copyMatrix(base),row:0,k:-1,A:scaleRow(base,0,-1)},
+    {name:'第 '+n+' 行 × 3 · 从 I 出发',base:copyMatrix(base),row:n-1,k:3,A:scaleRow(base,n-1,3)}];
+}
+function norm(v){return Math.hypot.apply(null,v);}
+function det(A){if(A.length===2)return A[0][0]*A[1][1]-A[0][1]*A[1][0];return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);}
+function rank(A){
+  const B=A.map(function(r){return r.slice();}),n=A.length,tolerance=Math.max(1,...A.flat().map(Math.abs))*1e-9;let r=0;
+  for(let c=0;c<n&&r<n;c++){let pivot=r;for(let i=r+1;i<n;i++)if(Math.abs(B[i][c])>Math.abs(B[pivot][c]))pivot=i;
+    if(Math.abs(B[pivot][c])<=tolerance)continue;[B[pivot],B[r]]=[B[r],B[pivot]];
+    for(let i=r+1;i<n;i++){const q=B[i][c]/B[r][c];for(let j=c;j<n;j++)B[i][j]-=q*B[r][j];}r++;
+  }return r;
+}
+function close(a,b,tol=1e-7){return Math.abs(a-b)<tol;}
+function isRotation(A){const n=A.length;if(!close(det(A),1))return false;for(let i=0;i<n;i++)for(let j=0;j<n;j++){let dot=0;for(let k=0;k<n;k++)dot+=A[k][i]*A[k][j];if(!close(dot,i===j?1:0))return false;}return true;}
+function isScale(A){return A.every(function(row,i){return row.every(function(x,j){return i===j||close(x,0);});});}
+function isShear(A){let nonzero=0;for(let i=0;i<A.length;i++)for(let j=0;j<A.length;j++){if(i===j&&!close(A[i][j],1))return false;if(i!==j&&!close(A[i][j],0))nonzero++;}return nonzero===1;}
+function classify(A,preferred){if(rank(A)<A.length)return 'custom';const matches={rotation:isRotation(A),scale:isScale(A),shear:isShear(A)};if(preferred&&matches[preferred])return preferred;if(matches.rotation)return 'rotation';if(matches.scale)return 'scale';if(matches.shear)return 'shear';return 'custom';}
+function fmt(x,digits=3){if(x===0)return '0';if(Math.abs(x)>=10000||Math.abs(x)<Math.pow(10,-digits))return x.toExponential(2);return String(Number(x.toFixed(digits)));}
+function tuple(v){return '('+v.map(function(x){return fmt(x);}).join(', ')+')';}
+function parseNumber(text){
+  const s=text.trim().replace(/−/g,'-'),number='[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?',re=new RegExp('^('+number+')(?:\\s*/\\s*('+number+'))?$'),match=s.match(re);
+  if(!match)return null;const value=Number(match[1])/(match[2]===undefined?1:Number(match[2]));return Number.isFinite(value)&&Math.abs(value)<=1000000?value:null;
+}
+function presets(kind,n){
+  if(kind==='rotation'){const q=Math.SQRT1_2;if(n===2)return[{name:'逆时针旋转 90°',A:[[0,-1],[1,0]]},{name:'逆时针旋转 45°',A:[[q,-q],[q,q]]},{name:'旋转 180°',A:[[-1,0],[0,-1]]}];return[{name:'绕 z 轴旋转 90°',A:[[0,-1,0],[1,0,0],[0,0,1]]},{name:'绕 x 轴旋转 90°',A:[[1,0,0],[0,0,-1],[0,1,0]]},{name:'绕 y 轴旋转 45°',A:[[q,0,q],[0,1,0],[-q,0,q]]},{name:'绕 x 轴旋转 180°',A:[[1,0,0],[0,-1,0],[0,0,-1]]}];}
+  if(kind==='scale'){const a=identity(n),b=identity(n),c=identity(n);a[0][0]=1.6;a[1][1]=.65;if(n===3)a[2][2]=1.25;for(let i=0;i<n;i++)b[i][i]=1.5;c[0][0]=-1;c[1][1]=1.3;return[{name:'沿不同坐标方向伸缩',A:a},{name:'各方向等比例放大 1.5 倍',A:b},{name:'负系数：翻转与缩放',A:c}];}
+  if(kind==='shear'){const a=identity(n),b=identity(n);if(n===2)a[0][1]=1;else a[0][2]=1;b[1][0]=.8;return[{name:n===2?'x′ = x + y':'x′ = x + z',A:a},{name:'y′ = y + 0.8x',A:b}];}
+  return [];
+}
+function populatePresets(){
+  const list=state.rowMode?rowExamples(state.dim):presets(state.lesson,state.dim);let selected=list.findIndex(function(item){return (!state.rowMode||(item.row===state.rowIndex&&item.k===state.rowFactor&&item.base.every(function(row,i){return row.every(function(x,j){return x===state.rowBase[i][j];});})))&&item.A.every(function(row,i){return row.every(function(x,j){return close(x,state.matrix[i][j],1e-12);});});});
+  if(selected<0){selected=list.length;const rotation=matchingRotationIntent(),label=rotation?(state.dim===3?'绕 '+rotation.axis+' 轴 · ':'旋转角度 ')+signedValue(rotation.degrees)+'°':state.rowMode?'当前输入与行倍乘':'当前输入矩阵';list.push({name:label,A:copyMatrix(state.matrix),base:state.rowMode?copyMatrix(state.rowBase):null,row:state.rowIndex,k:state.rowFactor,rotation:rotation?{dim:rotation.dim,axis:rotation.axis,degrees:rotation.degrees}:null});}
+  state.presetList=list;$('preset').replaceChildren();list.forEach(function(item,i){const o=document.createElement('option');o.value=String(i);o.textContent=item.name;$('preset').append(o);});$('preset').value=String(selected);
+}
+function buildEditors(){
+  const n=state.dim,A=editorMatrix();state.focusCell=null;$('matrix-grid').classList.toggle('three',n===3);$('vector-grid').classList.toggle('three',n===3);$('matrix-grid').replaceChildren();$('vector-grid').replaceChildren();matrixInputs=[];vectorInputs=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const input=document.createElement('input');input.className='number-input';input.type='text';input.inputMode='decimal';input.autocomplete='off';input.spellcheck=false;input.dataset.row=String(i);input.dataset.col=String(j);input.setAttribute('aria-label','矩阵第'+(i+1)+'行第'+(j+1)+'列');input.setAttribute('aria-describedby','matrix-meaning');input.value=String(A[i][j]);input.maxLength=32;input.addEventListener('input',markDirty);input.addEventListener('focus',function(){state.focusCell={row:i,col:j};state.matrixSliderRow=i;state.dataTarget='m:'+i+':'+j;syncModelSliders();updateInputMeaning();renderProcess();draw();});$('matrix-grid').append(input);matrixInputs.push(input);}
+  const goal=multiply(state.matrix,unitVector(n));
+  for(let i=0;i<n;i++){const label=document.createElement('label');label.className='vector-field';const text=document.createElement('span');text.textContent=['x','y','z'][i];const input=document.createElement('input');input.className='number-input';input.type='text';input.inputMode='decimal';input.autocomplete='off';input.maxLength=32;input.setAttribute('aria-label','变换后单位向量 e1 的 '+['x','y','z'][i]+' 目标坐标');input.value=String(goal[i]);input.addEventListener('input',markDirty);input.addEventListener('focus',function(){state.dataTarget='v:'+i;state.focusCell=null;syncModelSliders();updateInputMeaning();draw();});label.append(text,input);$('vector-grid').append(label);vectorInputs.push(input);}
+  $('matrix-size').textContent=n+' × '+n;document.querySelectorAll('[data-dim]').forEach(function(b){b.setAttribute('aria-pressed',String(Number(b.dataset.dim)===n));});
+  $('space-symbol').textContent=n===2?'ℝ²':'ℝ³';$('space-name').textContent=n===2?'二维笛卡尔坐标系':'三维右手坐标系';$('stage-hint').textContent=n===2?'拖动目标端点设置变换后坐标 · 滚轮缩放':'拖动空白处旋转视角 · 滚轮缩放';$('hand-rule').hidden=n!==3;
+  canvas.setAttribute('aria-label',n===2?'从固定的单位矩阵 I 变为目标矩阵 M。拖动目标端点可设置单位向量 e1 变换后的坐标，初始单位向量保持不变。':'三维右手坐标系，x 叉乘 y 等于 z。固定起点为单位矩阵 I，滑块设置变换后的目标矩阵 M。拖动可旋转观察视角。');$('top-view').hidden=n!==3;
+  $('row-operation').hidden=!state.rowMode;$('matrix-input-title').textContent='目标矩阵';
+  $('identity-grid').style.gridTemplateColumns='repeat('+n+',1fr)';$('identity-grid').replaceChildren();identity(n).flat().forEach(function(x){const cell=document.createElement('span');cell.textContent=String(x);$('identity-grid').append(cell);});
+  $('row-index').replaceChildren();for(let i=0;i<n;i++){const option=document.createElement('option');option.value=String(i);option.textContent='第 '+(i+1)+' 行（'+['x','y','z'][i]+' 方向）';$('row-index').append(option);}$('row-index').value=String(state.rowIndex);setFactorFields(state.rowFactor);
+  $('matrix-precise').open=false;$('vector-precise').open=false;$('factor-precise').open=false;$('row-editor').open=false;$('coordinate-editor').open=false;
+  state.matrixSliderRow=state.rowMode?state.rowIndex:0;state.focusCell={row:state.matrixSliderRow,col:state.rowMode?state.rowIndex:0};state.dataTarget='m:'+state.focusCell.row+':'+state.focusCell.col;
+  buildPrimarySliders();buildSliderTargets();ensureFrameMatrix();populatePresets();updateInputMeaning();syncModelSliders();$('controls').scrollTop=0;
+}
+function setFactorFields(k,compact=false){
+  $('row-factor').value=String(k);
+  const match=Array.from($('row-factor-choice').options).find(function(o){return o.value!=='custom'&&parseNumber(o.value)===k;});
+  $('row-factor-choice').value=match?match.value:'custom';$('row-custom-factor').hidden=compact||!!match;$('row-factor').removeAttribute('aria-invalid');
+  syncModelSliders();
+}
+function draftData(){
+  const values=matrixInputs.concat(vectorInputs).map(function(input){return parseNumber(input.value);});if(values.some(function(x){return x===null;}))return null;
+  const A=[];for(let i=0;i<state.dim;i++)A.push(values.slice(i*state.dim,(i+1)*state.dim));
+  const v=unitVector(state.dim),row=Number($('row-index').value),k=parseNumber($('row-factor').value);
+  if(state.rowMode&&(k===null||k===0||row<0||row>=state.dim))return null;
+  return {base:identity(state.dim),matrix:A,vector:v,row:row,k:k};
+}
+function synchronizeTargetInput(input){
+  const m=matrixInputs.indexOf(input),v=vectorInputs.indexOf(input);
+  if(state.rowMode&&m>=0&&Math.floor(m/state.dim)===m%state.dim){state.rowIndex=Math.floor(m/state.dim);$('row-index').value=String(state.rowIndex);}
+  if(m>=0&&m%state.dim===0)vectorInputs[Math.floor(m/state.dim)].value=input.value;
+  if(v>=0)matrixInputs[v*state.dim].value=input.value;
+  if(input=== $('row-factor')||input=== $('row-factor-choice')||(input&&input.dataset&&input.dataset.factor)){
+    const row=Number($('row-index').value),k=parseNumber($('row-factor').value);
+    if(state.rowMode&&k!==null&&k!==0&&row>=0&&row<state.dim){matrixInputs[row*state.dim+row].value=String(k);if(row===0)vectorInputs[0].value=String(k);}
+  }else if(state.rowMode&&m>=0){
+    const row=Number($('row-index').value),k=parseNumber(matrixInputs[row*state.dim+row].value);
+    if(k!==null&&k!==0)$('row-factor').value=String(k);
+  }
+}
+function markDirty(){
+  synchronizeTargetInput(this);
+  state.dirty=true;setRunning(false);$('input-status').textContent='精确输入待应用';$('apply').hidden=false;$('apply-label').textContent='应用精确输入';$('error').textContent='';if(this&&this.removeAttribute)this.removeAttribute('aria-invalid');
+  state.pending=draftData();
+  if(state.rowMode&&parseNumber($('row-factor').value)===0){$('error').textContent='行倍乘必须选择非零 k。k = 0 会消去一整行，不属于可逆的初等行变换。';$('row-factor').setAttribute('aria-invalid','true');}
+  updateInputMeaning();renderProcess();updatePreviewStats();syncModelSliders();draw();
+}
+function readInputs(){
+  let valid=true;const values=matrixInputs.concat(vectorInputs).map(function(input){const x=parseNumber(input.value);input.setAttribute('aria-invalid',String(x===null));if(x===null)valid=false;return x;});
+  if(!valid){$('error').textContent='请填写有效数字或分数；分母不能为 0，数值绝对值不超过 10⁶。';const first=matrixInputs.concat(vectorInputs).find(function(el){return el.getAttribute('aria-invalid')==='true';});if(first){for(let parent=first.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}first.focus();}return false;}
+  const k=parseNumber($('row-factor').value);
+  if(state.rowMode&&(k===null||k===0)){$('error').textContent=k===0?'行倍乘要求 k ≠ 0，请选择或输入非零数。':'请输入有效的非零倍数 k，可使用小数或分数。';$('factor-precise').open=true;$('row-custom-factor').hidden=false;$('row-factor-choice').value='custom';$('row-factor').setAttribute('aria-invalid','true');$('row-factor').focus();return false;}
+  const A=[];for(let i=0;i<state.dim;i++)A.push(values.slice(i*state.dim,(i+1)*state.dim));
+  state.vector=unitVector(state.dim);state.rowBase=identity(state.dim);state.matrix=A;
+  if(state.rowMode){state.rowIndex=Number($('row-index').value);if(A[state.rowIndex][state.rowIndex]!==0)state.rowFactor=A[state.rowIndex][state.rowIndex];}
+  return true;
+}
+function applyMatrix(reclassify=true){
+  state.vector=unitVector(state.dim);state.rowBase=identity(state.dim);
+  state.target=multiply(state.matrix,state.vector);state.targetRank=rank(state.matrix);if(reclassify)state.lesson=classify(state.matrix,state.rowMode?'scale':state.lesson);
+  state.rowMode=state.lesson==='scale'&&isScale(state.matrix)&&state.matrix.every(function(row,i){return row[i]!==0;});
+  if(state.rowIndex>=state.dim)state.rowIndex=0;
+  if(state.rowMode){state.rowFactor=state.matrix[state.rowIndex][state.rowIndex];setFactorFields(state.rowFactor,true);}
+  if(matrixInputs.length===state.dim*state.dim)matrixInputs.forEach(function(input,index){const x=state.matrix[Math.floor(index/state.dim)][index%state.dim];if(parseNumber(input.value)!==x)input.value=String(x);});
+  if(vectorInputs.length===state.dim)vectorInputs.forEach(function(input,i){if(parseNumber(input.value)!==state.target[i])input.value=String(state.target[i]);});
+  state.animation=state.rowMode?'row':isRotation(state.matrix)?'rotation':'linear';state.quaternion=state.dim===3&&state.animation==='rotation'?matrixToQuaternion(state.matrix):null;
+  syncRotationUI();
+  state.dirty=false;state.pending=null;state.viewMode='result';state.sliderEditing=false;state.phase=2;state.progress=1;state.current=copyMatrix(state.matrix);$('error').textContent='';$('input-status').textContent='目标结果已更新';$('apply').hidden=true;$('apply-label').textContent='应用精确输入';
+  $('det-value').textContent=fmt(det(state.matrix));$('result').textContent=tuple(state.target);$('type-badge').textContent=state.rowMode?'行倍乘 · R'+(state.rowIndex+1)+' ← '+fmt(state.rowFactor)+'R'+(state.rowIndex+1):state.lesson==='custom'?'自定义 / 复合变换':names[state.lesson]+'变换';
+  document.querySelectorAll('[data-lesson]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lesson===state.lesson));});
+  $('row-operation').hidden=!state.rowMode;$('matrix-input-title').textContent='目标矩阵';
+  const legend=document.querySelector('.legend-item:last-child');if(legend&&legend.lastChild)legend.lastChild.nodeValue='固定初始 e₁';
+  const ends=document.querySelectorAll('.progress-row > span');ends[0].textContent='单位矩阵 I';ends[1].textContent='目标矩阵 M';
+  populatePresets();updateInsights();updateCalculation();updateInputMeaning();renderProcess();updatePreviewStats();syncModelSliders();setRunning(false);updateCurrentUI();draw();
+}
+function loadLesson(kind,index=0,resetVector=false){
+  state.lesson=kind;state.rowMode=kind==='scale';state.pending=null;state.rotationIntent=null;
+  const item=state.rowMode?rowExamples(state.dim)[index]:presets(kind,state.dim)[index];
+  state.matrix=copyMatrix(item.A);
+  if(state.rowMode){state.rowBase=identity(state.dim);state.rowIndex=item.row;state.rowFactor=item.k;}
+  state.vector=unitVector(state.dim);state.sliderEditing=false;state.zoom=1;buildEditors();applyMatrix(false);
+}
+function selectPrimaryTarget(target){
+  state.dataTarget=target;const parts=target.split(':');
+  state.focusCell=parts[0]==='m'?{row:Number(parts[1]),col:Number(parts[2])}:null;
+  if(state.focusCell)state.matrixSliderRow=state.focusCell.row;
+  syncModelSliders();updateInputMeaning();renderProcess();draw();
+}
+function primarySlider(labelText,id,aria){
+  const box=document.createElement('div');box.className='numeric-slider-row';
+  const head=document.createElement('div');head.className='numeric-slider-head';
+  const label=document.createElement('label');label.htmlFor=id;label.textContent=labelText;
+  const output=document.createElement('output');output.setAttribute('for',id);
+  const slider=document.createElement('input');slider.type='range';slider.id=id;slider.min='-4';slider.max='4';slider.step='.05';slider.setAttribute('aria-label',aria+'，可取负数、零和正数');
+  const scale=document.createElement('div');scale.className='numeric-slider-scale';scale.innerHTML='<span>−4</span><span>0</span><span>+4</span>';
+  head.append(label,output);box.append(head,slider,scale);return {box:box,slider:slider,output:output};
+}
+function signedValue(value){return value>0?'+'+fmt(value,4):fmt(value,4);}
+function syncSliderCaption(slider,output,value){
+  const scale=slider.parentElement.querySelector('.numeric-slider-scale');
+  if(scale){scale.children[0].textContent=slider.min;scale.children[2].textContent='+'+slider.max;}
+  output.textContent=value===null?'待填写':signedValue(value);
+  output.dataset.sign=value!==null&&value<0?'negative':value>0?'positive':'zero';
+}
+function buildPrimarySliders(){
+  const n=state.dim,sub=['₁','₂','₃'];
+  matrixReadouts=[];matrixRowTabs=[];matrixRowGroups=[];matrixSliderInputs=[];matrixSliderOutputs=[];vectorSliderInputs=[];vectorSliderOutputs=[];
+  $('matrix-display-grid').replaceChildren();$('matrix-display-grid').style.gridTemplateColumns='repeat('+n+',1fr)';
+  $('matrix-row-tabs').replaceChildren();$('matrix-slider-groups').replaceChildren();$('vector-slider-group').replaceChildren();
+  for(let i=0;i<n;i++){
+    const tab=document.createElement('button');tab.type='button';tab.textContent='第 '+(i+1)+' 行';tab.setAttribute('aria-controls','matrix-slider-row-'+i);tab.addEventListener('click',function(){selectPrimaryTarget('m:'+i+':0');});$('matrix-row-tabs').append(tab);matrixRowTabs.push(tab);
+    const group=document.createElement('div');group.className='numeric-slider-group';group.id='matrix-slider-row-'+i;group.setAttribute('aria-label','矩阵第 '+(i+1)+' 行的输入滑块');$('matrix-slider-groups').append(group);matrixRowGroups.push(group);
+    for(let j=0;j<n;j++){
+      const target='m:'+i+':'+j,readout=document.createElement('button');readout.type='button';readout.className='matrix-display-cell';readout.setAttribute('aria-label','选择 a'+sub[i]+sub[j]+' 对应的输入滑块');readout.addEventListener('click',function(){selectPrimaryTarget(target);if(matchingRotationIntent()||state.rowMode){$('row-editor').open=true;matrixSliderInputs[i*n+j].focus({preventScroll:true});}else $('data-slider').focus({preventScroll:true});});$('matrix-display-grid').append(readout);matrixReadouts.push(readout);
+      const widget=primarySlider('a'+sub[i]+sub[j],'matrix-param-'+i+'-'+j,'拖动设置变换后矩阵第 '+(i+1)+' 行第 '+(j+1)+' 列');
+      widget.slider.classList.add('matrix-data-slider');widget.slider.dataset.row=String(i);widget.slider.dataset.col=String(j);
+      widget.slider.addEventListener('focus',function(){selectPrimaryTarget(target);});
+      widget.slider.addEventListener('input',function(){const value=String(Number(this.value));state.dataTarget=target;state.focusCell={row:i,col:j};state.matrixSliderRow=i;matrixInputs[i*n+j].value=value;commitLiveSlider(matrixInputs[i*n+j]);});
+      widget.slider.addEventListener('change',finishModelSlider);widget.slider.addEventListener('pointercancel',finishModelSlider);
+      group.append(widget.box);matrixSliderInputs.push(widget.slider);matrixSliderOutputs.push(widget.output);
+    }
+  }
+  for(let i=0;i<n;i++){
+    const target='v:'+i,axis=['x','y','z'][i],widget=primarySlider(axis+'′','vector-param-'+i,'拖动设置单位向量 e1 变换后的 '+axis+' 坐标');
+    widget.slider.classList.add('vector-data-slider');widget.slider.dataset.index=String(i);
+    widget.slider.addEventListener('focus',function(){selectPrimaryTarget(target);});
+    widget.slider.addEventListener('input',function(){const value=String(Number(this.value));state.dataTarget=target;state.focusCell=null;vectorInputs[i].value=value;commitLiveSlider(vectorInputs[i]);});
+    widget.slider.addEventListener('change',finishModelSlider);widget.slider.addEventListener('pointercancel',finishModelSlider);
+    $('vector-slider-group').append(widget.box);vectorSliderInputs.push(widget.slider);vectorSliderOutputs.push(widget.output);
+  }
+}
+function syncPrimarySliders(){
+  if(state.matrixSliderRow>=matrixRowGroups.length)state.matrixSliderRow=0;
+  matrixRowTabs.forEach(function(tab,i){tab.setAttribute('aria-pressed',String(i===state.matrixSliderRow));});
+  matrixRowGroups.forEach(function(group,i){group.hidden=i!==state.matrixSliderRow;});
+  matrixInputs.forEach(function(input,index){
+    if(!matrixSliderInputs[index]||!matrixReadouts[index])return;
+    const value=parseNumber(input.value),i=Math.floor(index/state.dim),j=index%state.dim,display=value===null?'待填写':fmt(value,4);
+    setRangeValue(matrixSliderInputs[index],value===null?0:value);syncSliderCaption(matrixSliderInputs[index],matrixSliderOutputs[index],value);matrixReadouts[index].textContent=value===null?'—':display;
+    matrixReadouts[index].classList.toggle('operation-row',state.rowMode&&i===Number($('row-index').value));
+    matrixReadouts[index].classList.toggle('selected-cell',state.dataTarget==='v:'+i?j===0:!!state.focusCell&&state.focusCell.row===i&&state.focusCell.col===j);
+    matrixSliderInputs[index].closest('.numeric-slider-row').classList.toggle('slider-focused',state.dataTarget==='m:'+i+':'+j);
+    matrixSliderInputs[index].setAttribute('aria-valuetext',display);
+  });
+  vectorInputs.forEach(function(input,i){
+    if(!vectorSliderInputs[i])return;const value=parseNumber(input.value),display=value===null?'待填写':fmt(value,4);
+    setRangeValue(vectorSliderInputs[i],value===null?0:value);syncSliderCaption(vectorSliderInputs[i],vectorSliderOutputs[i],value);
+    vectorSliderInputs[i].closest('.numeric-slider-row').classList.toggle('slider-focused',state.dataTarget==='v:'+i);vectorSliderInputs[i].setAttribute('aria-valuetext',display);
+  });
+}
+function buildSliderTargets(){
+  $('data-target').replaceChildren();
+  const sub=['₁','₂','₃'];
+  for(let i=0;i<state.dim;i++)for(let j=0;j<state.dim;j++){const o=document.createElement('option');o.value='m:'+i+':'+j;o.textContent='a'+sub[i]+sub[j];$('data-target').append(o);}
+  if(!Array.from($('data-target').options).some(function(o){return o.value===state.dataTarget;}))state.dataTarget='m:0:0';
+  $('data-target').value=state.dataTarget;
+}
+function dataInput(){
+  const parts=state.dataTarget.split(':');
+  return parts[0]==='v'?vectorInputs[Number(parts[1])]:matrixInputs[Number(parts[1])*state.dim+Number(parts[2])];
+}
+function setRangeValue(range,value){
+  const bound=Math.min(1000000,Math.max(4,Math.ceil(Math.abs(value))));
+  if(!range.dataset.baseStep)range.dataset.baseStep=range.step||'1';const baseStep=Number(range.dataset.baseStep);
+  range.step=baseStep>0&&Math.abs(value/baseStep-Math.round(value/baseStep))>1e-8?'any':range.dataset.baseStep;
+  range.min=String(-bound);range.max=String(bound);range.value=String(value);
+}
+function syncModelSliders(){
+  if(!$('data-slider'))return;
+  const input=dataInput(),value=input?parseNumber(input.value):null;
+  const parts=state.dataTarget.split(':'),selected=parts[0]==='v'?'m:'+parts[1]+':0':state.dataTarget;
+  if(Array.from($('data-target').options).some(function(o){return o.value===selected;}))$('data-target').value=selected;
+  setRangeValue($('data-slider'),value===null?0:value);
+  $('data-slider-value').textContent=value===null?'待填写':fmt(value,4);
+  $('data-slider-value').dataset.sign=value!==null&&value<0?'negative':'positive';
+  $('data-slider-min').textContent=$('data-slider').min;$('data-slider-max').textContent='+'+$('data-slider').max;
+  $('data-slider').setAttribute('aria-valuetext',value===null?'当前输入未完成':String(value));
+  const typed=parseNumber($('row-factor').value),k=typed===null||typed===0?state.rowFactor:typed;
+  setRangeValue($('row-factor-range'),k);
+  const fraction=Array.from($('row-factor-choice').options).find(function(option){return option.value.includes('/')&&parseNumber(option.value)===k;});
+  $('row-factor-output').textContent='k = '+(fraction?(k>0?'+':'−')+fraction.value.replace('-',''):signedValue(k));$('row-factor-output').dataset.sign=k<0?'negative':'positive';
+  document.querySelectorAll('#fraction-presets [data-fraction]').forEach(function(button){button.setAttribute('aria-pressed',String(close(Math.abs(k),parseNumber(button.dataset.factor),1e-12)));});document.querySelector('[data-factor-sign]').setAttribute('aria-pressed',String(k<0));
+  $('row-factor-min').textContent=$('row-factor-range').min;$('row-factor-max').textContent='+'+$('row-factor-range').max;
+  $('row-factor-range').setAttribute('aria-valuetext','非零倍数 k = '+k);
+  syncPrimarySliders();
+}
+function ensureFrameMatrix(){
+  if(frameCells.length===state.dim*state.dim)return;
+  $('frame-matrix-grid').replaceChildren();$('frame-matrix-grid').style.gridTemplateColumns='repeat('+state.dim+',1fr)';frameCells=[];
+  for(let i=0;i<state.dim*state.dim;i++){const cell=document.createElement('span');$('frame-matrix-grid').append(cell);frameCells.push(cell);}
+}
+function commitLiveSlider(input){
+  markDirty.call(input);
+  if(!readInputs())return false;
+  applyMatrix(true);
+  setRunning(false);state.sliderEditing=true;state.progress=1;state.phase=2;state.current=matrixAt(1);
+  $('input-status').textContent='滑块实时更新';$('play-label').textContent='拖动调参 · 实时生效';
+  updateCurrentUI();draw();return true;
+}
+function finishModelSlider(){
+  if(!state.sliderEditing||state.dirty)return;
+  displayTargetResult();
+}
+function displayTargetResult(){
+  state.sliderEditing=false;state.viewMode='result';state.progress=1;state.phase=2;state.current=matrixAt(1);
+  $('input-status').textContent='目标结果已更新';setRunning(false);updateCurrentUI();draw();
+}
+function startWatchingProcess(){
+  if(state.dirty){if(!readInputs())return;applyMatrix(true);}
+  state.sliderEditing=false;state.viewMode='process';state.loopPlayback=$('process-loop').checked;
+  state.phase=0;state.progress=0;state.current=matrixAt(0);
+  setRunning(true);updateCurrentUI();draw();
+}
+function processData(){return state.pending||{base:identity(state.dim),matrix:state.matrix,vector:unitVector(state.dim),row:state.rowIndex,k:state.rowFactor};}
+function updatePreviewStats(){
+  const data=processData(),pending=state.dirty&&!!state.pending;
+  $('det-label').textContent=(pending?'预览':'目标')+'行列式 det(M)';
+  $('det-value').textContent=fmt(det(data.matrix));
+  $('result-label').textContent=(pending?'待应用目标':'最终目标')+' · Me₁';
+  $('result').textContent=tuple(multiply(data.matrix,data.vector));
+}
+function updateInputMeaning(){
+  const data=processData(),focus=state.focusCell,axis=['x','y','z'],sub=['₁','₂','₃'];
+  $('row-operation-hint').hidden=!state.rowMode;
+  const row=state.rowMode?Number($('row-index').value):null;
+  matrixInputs.forEach(function(input){input.classList.toggle('row-selected',state.rowMode&&Number(input.dataset.row)===row);input.classList.toggle('column-selected',!state.rowMode&&!!focus&&Number(input.dataset.col)===focus.col);});
+  if(state.rowMode){
+    const k=parseNumber($('row-factor').value);
+    let text='从 I 的第 '+(row+1)+' 行出发，目标倍数为 '+(k===null?'k':fmt(k))+'。';
+    if(k!==null&&k!==0)text+=' 目标 '+axis[row]+' 方向系数直接设为 '+fmt(k)+'，其他目标行保留已设定值。';
+    $('row-operation-hint').textContent=text;
+    $('matrix-meaning').textContent='这里拖动的是变换后的目标矩阵 M。起点始终为 I；k 与所选目标对角元素同步，重复拖动设置绝对目标值。';
+  }else if(focus){
+    const col=data.matrix.map(function(r){return r[focus.col];});
+    $('matrix-meaning').textContent='目标 a'+sub[focus.row]+sub[focus.col]+' = '+fmt(data.matrix[focus.row][focus.col])+'：初始单位基向量 e'+sub[focus.col]+' 变换后的 '+axis[focus.row]+' 坐标为这个数。第 '+(focus.col+1)+' 列 '+tuple(col)+' 是它的完整目标位置。';
+  }else $('matrix-meaning').textContent='初始基向量由 I 固定。每一列是它变换后的目标坐标；拖动设置结果，实时矩阵展示 I 到 M 的过程。';
+}
+function matrixMarkup(A,row){
+  return '<div class="mini-matrix-view" style="grid-template-columns:repeat('+A.length+',1fr)">'+A.map(function(r,i){return r.map(function(x){return '<span'+(i===row?' class="operation-row"':'')+'>'+fmt(x,4)+'</span>';}).join('');}).join('')+'</div>';
+}
+function rotationSymbolicMarkup(dim,axis){
+  const c='cos θ',s='sin θ',negative='−sin θ';
+  const A=dim===2?[[c,negative],[s,c]]:axis==='x'?[['1','0','0'],['0',c,negative],['0',s,c]]:axis==='y'?[[c,'0',s],['0','1','0'],[negative,'0',c]]:[[c,negative,'0'],[s,c,'0'],['0','0','1']];
+  return '<div class="mini-matrix-view" style="grid-template-columns:repeat('+dim+',1fr)">'+A.map(function(row){return row.map(function(value){return '<span>'+value+'</span>';}).join('');}).join('')+'</div>';
+}
+function renderProcess(){
+  $('process-pending').hidden=!state.dirty;
+  if(state.dirty&&!state.pending){$('process-body').innerHTML='<p class="process-intro">请补全有效的矩阵、向量'+(state.rowMode?'和非零倍数 k':'')+'。画面保留上一次已应用的状态，避免把未完成的输入当作结果。</p>';return;}
+  const data=processData(),A=data.base,B=data.matrix,v=data.vector,axis=['x','y','z'],sub=['₁','₂','₃'];
+  const rotation=!state.dirty&&matchingRotationIntent();
+  if(rotation){
+    const trig=rotationMatrix(2,'z',rotation.degrees),c=fmt(trig[0][0],4),s=fmt(trig[1][0],4),target=multiply(B,v),direction=state.dim===2?(rotation.degrees<0?'顺时针':'逆时针'):'绕 '+rotation.axis+' 轴，正角遵循右手定则';
+    $('process-mode').textContent='由角度生成旋转矩阵';
+    $('process-body').innerHTML='<p class="process-intro">θ = <strong>'+signedValue(rotation.degrees)+'°</strong> · '+direction+'。从 I 出发，角度决定矩阵中的 sin 与 cos。</p><div class="rotation-derivation"><div class="rotation-symbolic"><span class="math-symbol">M =</span>'+rotationSymbolicMarkup(state.dim,rotation.axis)+'</div><div class="rotation-evaluation"><strong>cos θ = '+c+'　sin θ = '+s+'</strong><div class="coordinate-rule">固定 e₁ = '+tuple(v)+'<br>目标 <strong>Me₁ = '+tuple(target)+'</strong></div></div></div>';
+    return;
+  }
+  if(state.rowMode&&isScale(B)&&B.every(function(row,i){return row[i]!==0;})){
+    const i=data.row,k=B[i][i],E=copyMatrix(B),before=unitVector(state.dim),after=multiply(B,before);
+    const single=B.every(function(row,j){return j===i||row[j]===1;}),symbol=single?'E':'D';
+    $('process-mode').textContent='固定单位矩阵 I → 变换后的目标矩阵 M';
+    const boxes=[[single?'初等倍乘矩阵 E':'组合缩放矩阵 D',E],['固定起点：单位矩阵 I',identity(state.dim)],['目标矩阵 M = '+symbol+'I',B]];
+    const matrices=boxes.map(function(box,index){return (index?'<div class="walkthrough-sign">'+(index===1?'×':'=')+'</div>':'')+'<div class="walkthrough-box"><div class="walkthrough-title">'+box[0]+'</div>'+matrixMarkup(box[1],i)+'</div>';}).join('');
+    const terms=A[i].map(function(x,j){return '<span>a'+sub[i]+sub[j]+': '+fmt(x)+' × ('+fmt(k)+') = '+fmt(B[i][j])+'</span>';}).join('');
+    const position=axis.slice(0,state.dim).map(function(name,j){return j===i?'<strong>'+name+'：'+fmt(before[j])+' × ('+fmt(k)+') = '+fmt(after[j])+'</strong>':name+'：'+fmt(before[j])+' → '+fmt(after[j])+(before[j]===after[j]?'（不变）':'（其他已设目标）');}).join('　');
+    $('process-body').innerHTML='<p class="process-intro">初始矩阵始终为 <strong>I</strong>。滑块设置变换后的目标行：第 '+(i+1)+' 行为 <strong>'+fmt(k)+' × I 的第 '+(i+1)+' 行</strong>。目标 '+axis[i]+' 方向'+(Math.abs(k)>1?'拉伸':Math.abs(k)<1?'压缩':'保持长度')+(k<0?'并反向':'')+'。'+(!single?'其他已设置的方向系数组合成缩放矩阵 D。':'')+'</p><div class="matrix-walkthrough">'+matrices+'</div><div class="row-arithmetic">'+terms+'</div><div class="coordinate-rule">固定 e₁ = '+tuple(before)+'　→　<strong>目标 Me₁ = '+tuple(after)+'</strong><br>'+position+'</div><p class="process-footnote">每个非零行倍乘都从 I 对应行设置目标，不在上一次结果上累乘。'+(k<0?'负倍数的连续动画会经过压平的中间画面；这是几何过渡，并非每个中间帧都是合法的非零行倍乘。':'')+'</p>';
+  }else{
+    $('process-mode').textContent='先看基向量去向，再看输出坐标的计算';
+    const bases=B[0].map(function(_,j){return '<div class="basis-item">固定 e'+sub[j]+' → 目标 Me'+sub[j]+' = '+tuple(B.map(function(row){return row[j];}))+'</div>';}).join('');
+    const out=multiply(B,v),rules=B.map(function(row,i){return '<div class="rule-item'+(state.focusCell&&state.focusCell.row===i?' focused':'')+'">'+axis[i]+'′ = '+row.map(function(a,j){return fmt(a)+'×('+fmt(v[j])+')';}).join(' + ')+' = '+fmt(out[i])+'</div>';}).join('');
+    $('process-body').innerHTML='<p class="process-intro">起点固定为单位矩阵 I 与单位基向量 e₁ = '+tuple(v)+'。你拖动的是变换后的矩阵 M；它的第 j 列，就是初始 eⱼ 的目标坐标。“变换后坐标”滑块与 M 的第 1 列双向同步。</p><div class="process-columns"><div class="process-column"><div class="process-column-title">① 从单位基向量到目标位置</div>'+bases+'</div><div class="process-column"><div class="process-column-title">② 目标 Me₁ 的坐标计算</div>'+rules+'</div></div>';
+  }
+}
+function setRunning(value){
+  state.running=value;
+  $('play').innerHTML=value?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z" fill="currentColor"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5V3Z" fill="currentColor"/></svg>';
+  $('play').setAttribute('aria-label',value?'暂停观看变化过程':state.viewMode==='process'?'继续观看变化过程':'观看变化过程');
+  $('play-label').textContent=value?(state.loopPlayback?'往返循环播放':'正在观看变化过程'):state.dirty?'精确输入待应用':state.viewMode==='result'?'已显示变换结果':'变化过程已暂停';
+  $('show-result').disabled=!value&&state.viewMode==='result'&&!state.dirty;
+}
+function matrixToQuaternion(m){
+  let x,y,z,w,s;const tr=m[0][0]+m[1][1]+m[2][2];
+  if(tr>0){s=Math.sqrt(tr+1)*2;w=.25*s;x=(m[2][1]-m[1][2])/s;y=(m[0][2]-m[2][0])/s;z=(m[1][0]-m[0][1])/s;}
+  else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){s=Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;w=(m[2][1]-m[1][2])/s;x=.25*s;y=(m[0][1]+m[1][0])/s;z=(m[0][2]+m[2][0])/s;}
+  else if(m[1][1]>m[2][2]){s=Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2;w=(m[0][2]-m[2][0])/s;x=(m[0][1]+m[1][0])/s;y=.25*s;z=(m[1][2]+m[2][1])/s;}
+  else{s=Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2;w=(m[1][0]-m[0][1])/s;x=(m[0][2]+m[2][0])/s;y=(m[1][2]+m[2][1])/s;z=.25*s;}
+  const len=Math.hypot(x,y,z,w),sign=w<0?-1:1;return[x*sign/len,y*sign/len,z*sign/len,w*sign/len];
+}
+function matrixAt(t){
+  const n=state.dim,A=state.matrix;
+  if(t<=0)return identity(n);if(t>=1)return A.map(function(row){return row.slice();});
+  if(state.animation==='rotation'){
+    const rotation=matchingRotationIntent();if(rotation)return rotationMatrix(n,rotation.axis,rotation.degrees*t);
+    if(n===2){const angle=Math.atan2(A[1][0],A[0][0])*t,c=Math.cos(angle),s=Math.sin(angle);return[[c,-s],[s,c]];}
+    const q=state.quaternion,angle=Math.acos(Math.max(-1,Math.min(1,q[3]))),den=Math.sin(angle);if(Math.abs(den)<1e-9)return identity(3);
+    const k=Math.sin(angle*t)/den,x=q[0]*k,y=q[1]*k,z=q[2]*k,w=Math.cos(angle*t);
+    return[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+  }return A.map(function(row,i){return row.map(function(x,j){return(i===j?1:0)*(1-t)+t*x;});});
+}
+function updateInsights(){
+  const n=state.dim,kind=state.lesson,measure=n===2?'面积':'体积',ratio=fmt(Math.abs(det(state.matrix)));
+  if(state.rowMode){
+    const i=state.rowIndex,k=state.rowFactor,name=['x','y','z'][i];
+    $('insight-title-1').textContent='从 I 到目标，'+name+' 方向系数 '+fmt(k);
+    $('insight-1').textContent='固定单位矩阵为起点。第 '+(i+1)+' 行的目标是 '+fmt(k)+' 倍的单位行；滑块每次设置绝对目标，其他方向可独立设置。';
+    $('insight-title-2').textContent='目标行列式 = 各方向系数之积';
+    $('insight-2').textContent='目标 det(M) = '+fmt(det(state.matrix))+'，单位图形的'+measure+'变为 '+fmt(Math.abs(det(state.matrix)))+' 倍。负系数使对应方向反向。';
+    $('insight-title-3').textContent='单位矩阵始终固定';
+    $('insight-3').textContent='目标对角元素为 2，就是从单位长度 1 变为 2。所有目标系数非零时矩阵可逆；k 控件会跳过 0。';
+    $('animation-note').textContent='从固定 I 出发，当前矩阵 M(t) = (1−t)I + tM。当前所选方向系数为 1+t(k−1)，最终到达目标矩阵 M。'+(state.matrix.some(function(row,j){return row[j]<0;})?'负目标系数的连续形变会经过奇异中间矩阵，这只是动画过渡。':'');
+    return;
+  }
+  const content={
+    rotation:['方向改变，长度不变','纯旋转保持向量长度和向量间的夹角。'+(n===3?'三维正向旋转遵循右手定则：拇指指向旋转轴正方向，四指弯曲方向为正向。':'观察彩色向量绕原点运动，而不是缩短后再伸长。'),'试着观察','把播放暂停在任意时刻，对照原向量和当前向量的长度。三维时拖动场景，从不同角度观察。'],
+    scale:['沿不同方向伸缩','非零对角矩阵表示沿坐标方向伸缩。正数控制伸缩，负数还会反向。','试着操作行倍乘','点击缩放卡片，选择一行和非零倍数 k，对照 E × I = M 的逐项计算与图形变化。'],
+    shear:['形状倾斜，测度保持','标准剪切让一个坐标随另一个坐标成比例移动。角度和长度可以改变，但'+measure+'保持不变。','试着修改非对角元素','保持对角线为 1，只改变一个非对角元素。观察平行边与'+measure+'，而不只看形状。'],
+    custom:['由矩阵决定的空间变化','自定义矩阵可能组合旋转、伸缩、剪切或反射。观察矩阵的每一列，它们正是标准基向量的目标坐标。','关注基向量与数值','每一帧都显示当前坐标与当前秩。可暂停动画，比较原图与目标矩阵作用后的图形。']
+  }[kind];
+  $('insight-title-1').textContent=content[0];$('insight-1').textContent=content[1];$('insight-title-2').textContent=measure+'与行列式';
+  let area='最终'+measure+'是原来的 '+ratio+' 倍。';area+=det(state.matrix)<-1e-9?'行列式为负还表示取向发生翻转。':state.targetRank<n?'行列式为 0，原空间被压到更低维。':'行列式的绝对值给出这个缩放比例。';
+  $('insight-2').textContent=area;$('insight-title-3').textContent=content[2];$('insight-3').textContent=content[3];
+  $('animation-note').textContent=state.animation==='rotation'?'动画从 I 出发：识别为纯旋转，使用保持长度的旋转插值；三维使用四元数插值。t = 1 时精确到达你设置的目标矩阵 M。':'动画从 I 出发：M(t) = (1 − t)I + tM，当前坐标为 M(t)e₁。中间状态用于展示变化，不一定具有目标矩阵的全部性质。反向播放使用保存的单位起点。';
+  const rotation=matchingRotationIntent();if(rotation){
+    $('insight-title-1').textContent=(n===2?'平面旋转':'绕 '+rotation.axis+' 轴旋转')+' '+signedValue(rotation.degrees)+'°';
+    $('insight-1').textContent=n===2?'正角逆时针，负角顺时针。旋转只改变方向，保持长度、夹角与面积。':'绕 '+rotation.axis+' 轴时，'+rotation.axis+' 坐标不变；其余两个坐标按 sin、cos 组合变化。旋转保持长度、夹角与体积。';
+    $('animation-note').textContent='从固定 I 出发，按你设置的 '+signedValue(rotation.degrees)+'° 播放，当前角度 θ(t) = tθ。'+(n===3?'绕 '+rotation.axis+' 轴，方向遵循右手定则。':'正角逆时针，负角顺时针。')+'270°、−270° 与整圈 360° 均按设定角度播放，不改成最短路径。';
+  }
+}
+function updateCalculation(){const e=unitVector(state.dim),lines=state.matrix.map(function(row,i){return['x′','y′','z′'][i]+' = '+row.map(function(a,j){return fmt(a,5)+' × ('+fmt(e[j],5)+')';}).join(' + ')+' = '+fmt(state.target[i],5);});$('calculation').textContent='固定 I 与 e₁ = '+tuple(e)+'，目标结果 Me₁ = '+tuple(state.target)+'。'+lines.join('；')+'。';}
+function updateCurrentUI(){
+  const v=multiply(state.current,unitVector(state.dim));$('progress').value=String(Math.round(state.progress*1000));$('live-output').replaceChildren(document.createTextNode('M(t)e₁ = '));const strong=document.createElement('strong');strong.textContent=tuple(v);$('live-output').append(strong);
+  $('live-progress').textContent=state.rowMode?'k(t) = '+fmt(1+state.progress*(state.rowFactor-1)):'t = '+state.progress.toFixed(2);$('rank-value').innerHTML=rank(state.current)+' <small>→</small> '+(state.pending?rank(state.pending.matrix):state.targetRank);
+  $('phase-label').textContent=!state.running&&state.viewMode==='result'?'目标矩阵 M · 保持静止':!state.loopPlayback?'单位矩阵 I → 目标 M':state.phase<2?'原始 → 变换':state.phase<2.5?'目标状态 · 短暂停留':state.phase<4.5?'变换 → 原始':'原始状态 · 短暂停留';
+  ensureFrameMatrix();const initial=sourceMatrix().flat();state.current.flat().forEach(function(x,i){frameCells[i].textContent=fmt(x,4);frameCells[i].classList.toggle('frame-changed',Math.abs(x-initial[i])>1e-8*Math.max(1,Math.abs(x),Math.abs(initial[i])));});
+  $('frame-matrix-title').textContent='单位矩阵 I → 当前 M(t) → 目标 M';
+  const rotation=matchingRotationIntent();$('frame-time').textContent='t = '+state.progress.toFixed(2)+(rotation?' · θ(t) = '+fmt(rotation.degrees*state.progress,1)+'°':' · 高亮变化元素');
+  $('frame-data-summary').textContent=(state.rowMode?'当前 k(t) = '+fmt(1+state.progress*(state.rowFactor-1),4)+'；设定 k = '+fmt(state.rowFactor,4)+'。 ':'')+'单位'+(state.dim===2?'正方形':'立方体')+'起始边长 1；当前向量长度 '+fmt(norm(v),4);
+  if($('math-details').open)$('current-matrix').textContent='当前 M(t)：\n'+state.current.map(function(row){return'[ '+row.map(function(x){return fmt(x,4).padStart(8);}).join(' ')+' ]';}).join('\n')+'\n当前向量长度：'+fmt(norm(v),4)+'；固定初始 e₁ 长度：1';
+}
+function baseProject(p){
+  if(state.dim===2)return[p[0],p[1],0];
+  const c=Math.cos(state.yaw),s=Math.sin(state.yaw),cp=Math.cos(state.pitch),sp=Math.sin(state.pitch);
+  // Orthonormal camera frame: right × up = towardViewer, determinant +1.
+  // World axes remain right-handed; pixel-space y is flipped only in project().
+  return[-s*p[0]+c*p[1],-c*sp*p[0]-s*sp*p[1]+cp*p[2],c*cp*p[0]+s*cp*p[1]+sp*p[2]];
+}
+function project(p){const q=baseProject(p);return[view.x+q[0]*view.scale,view.y-q[1]*view.scale,q[2]];}
+function shapeVertices(){return state.dim===2?[[0,0],[1,0],[1,1],[0,1]]:[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];}
+function fitScale(){
+  if(drag&&drag.kind==='target-vector')return;
+  const verts=shapeVertices(),pts=verts.concat(verts.map(function(v){return multiply(state.matrix,v);}),[sourceVector(),state.target,Array(state.dim).fill(0)]);
+  // A fixed envelope for the entire animation prevents the camera from breathing.
+  if(state.animation==='rotation')for(let i=1;i<16;i++){const m=matrixAt(i/16);verts.forEach(function(v){pts.push(multiply(m,v));});}
+  let minX=0,maxX=0,minY=0,maxY=0;
+  pts.forEach(function(p){const q=baseProject(p);minX=Math.min(minX,q[0]);maxX=Math.max(maxX,q[0]);minY=Math.min(minY,q[1]);maxY=Math.max(maxY,q[1]);});
+  const padX=Math.max(.32,(maxX-minX)*.1),padY=Math.max(.28,(maxY-minY)*.12);
+  minX-=padX;maxX+=padX;minY-=padY;maxY+=padY;
+  const left=43,right=58,top=70,bottom=52,usableWidth=Math.max(80,state.width-left-right),usableHeight=Math.max(80,state.height-top-bottom);
+  view.scale=Math.max(1e-14,Math.min(150,usableWidth/(maxX-minX),usableHeight/(maxY-minY))*state.zoom);
+  view.x=left+usableWidth/2-(minX+maxX)/2*view.scale;
+  view.y=top+usableHeight/2+(minY+maxY)/2*view.scale;
+}
+function path(points,fill,stroke,width=1,dash=[]){if(!points.length)return;pen.beginPath();points.forEach(function(p,i){const q=project(p);if(i===0)pen.moveTo(q[0],q[1]);else pen.lineTo(q[0],q[1]);});pen.closePath();pen.setLineDash(dash);pen.lineWidth=width;if(fill){pen.fillStyle=fill;pen.fill();}if(stroke){pen.strokeStyle=stroke;pen.stroke();}pen.setLineDash([]);}
+function line(a,b,color,width=1,dash=[]){const p=project(a),q=project(b);pen.beginPath();pen.moveTo(p[0],p[1]);pen.lineTo(q[0],q[1]);pen.strokeStyle=color;pen.lineWidth=width;pen.setLineDash(dash);pen.stroke();pen.setLineDash([]);}
+function label(text,x,y,color=colors.text,size=11,align='left'){pen.font=(size*typography.scale)+'px Consolas, '+typefaces.find(function(font){return font.id===typography.font;}).family;pen.textAlign=align;pen.textBaseline='middle';pen.lineWidth=4;pen.strokeStyle='#FCFCFFf0';pen.strokeText(text,x,y);pen.fillStyle=color;pen.fillText(text,x,y);}
+function arrow(a,b,color,width=2,text='',dashed=false){
+  const p=project(a),q=project(b),dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);
+  if(length<1){pen.beginPath();pen.arc(q[0],q[1],3,0,Math.PI*2);pen.fillStyle=color;pen.fill();if(text)label(text,q[0]+9,q[1]-13,color);return;}
+  line(a,b,color,width,dashed?[5,4]:[]);if(length>7){const angle=Math.atan2(dy,dx),head=Math.min(9,length*.3);pen.beginPath();pen.moveTo(q[0],q[1]);pen.lineTo(q[0]-head*Math.cos(angle-.4),q[1]-head*Math.sin(angle-.4));pen.lineTo(q[0]-head*Math.cos(angle+.4),q[1]-head*Math.sin(angle+.4));pen.closePath();pen.fillStyle=color;pen.fill();}if(text)label(text,q[0]+10,q[1]-12,color,11);
+}
+function niceStep(target){const power=Math.pow(10,Math.floor(Math.log10(Math.max(target,1e-14)))),q=target/power;return(q<=1?1:q<=2?2:q<=5?5:10)*power;}
+function drawGrid2D(){
+  const step=niceStep(35/view.scale),minX=-view.x/view.scale,maxX=(state.width-view.x)/view.scale,minY=(view.y-state.height)/view.scale,maxY=view.y/view.scale;
+  const firstX=Math.ceil(minX/step),lastX=Math.floor(maxX/step),firstY=Math.ceil(minY/step),lastY=Math.floor(maxY/step);
+  if(state.showGrid){for(let i=firstX;i<=lastX;i++)if(i!==0)line([i*step,minY],[i*step,maxY],'#E5EAF3',.8);for(let i=firstY;i<=lastY;i++)if(i!==0)line([minX,i*step],[maxX,i*step],'#E5EAF3',.8);}
+  arrow([minX,0],[maxX,0],state.rowMode&&state.rowIndex===0?colors.x:'#A8B6CA',state.rowMode&&state.rowIndex===0?1.8:1.1);arrow([0,minY],[0,maxY],state.rowMode&&state.rowIndex===1?colors.y:'#A8B6CA',state.rowMode&&state.rowIndex===1?1.8:1.1);
+  for(let i=firstX;i<=lastX;i++)if(i!==0){const p=project([i*step,0]);label(fmt(i*step),p[0],p[1]+15,'#9BAAC0',9,'center');}
+  for(let i=firstY;i<=lastY;i++)if(i!==0){const p=project([0,i*step]);label(fmt(i*step),p[0]-11,p[1],'#9BAAC0',9,'right');}
+  label('O',view.x-12,view.y+15,'#6C7093',10);label('x',state.width-15,view.y-11,'#6C7093',12);label('y',view.x+11,72,'#6C7093',12);
+}
+function drawGrid3D(){
+  const extent=Math.max(1.25,Math.min(3.2,(view.y-82)/(view.scale*Math.max(.2,Math.cos(state.pitch)))));if(state.showGrid)for(let i=-Math.floor(extent);i<=Math.floor(extent);i++){line([-extent,i,0],[extent,i,0],'#E5EAF3',.9);line([i,-extent,0],[i,extent,0],'#E5EAF3',.9);}
+  const axes=[[[-extent,0,0],[extent,0,0],'x',colors.x],[[0,-extent,0],[0,extent,0],'y',colors.y],[[0,0,-1],[0,0,extent],'z',colors.z]];
+  axes.forEach(function(a,index){arrow(a[0],a[1],a[3],state.rowMode&&state.rowIndex===index?2:1.1,a[2]);for(let k=1;k<=Math.floor(extent);k++){const p=[0,0,0];p['xyz'.indexOf(a[2])]=k;const q=project(p);label(String(k),q[0]-8,q[1]+11,'#9BAAC0',9);}});label('O',view.x-12,view.y+12,'#6C7093',10);
+}
+function drawShape(){
+  const raw=shapeVertices(),verts=raw.map(function(v){return multiply(sourceMatrix(),v);}),out=raw.map(function(v){return multiply(state.current,v);});
+  if(state.dim===2){path(verts,'#6C709308','#6C7093',1.2,[5,5]);path(out,'#4F78BD18','#4F78BD',1.6);}
+  else{
+    const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    edges.forEach(function(e){line(verts[e[0]],verts[e[1]],'#6C709380',1,[4,4]);});
+    const faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+    faces.sort(function(a,b){return a.reduce(function(s,i){return s+baseProject(out[i])[2];},0)-b.reduce(function(s,i){return s+baseProject(out[i])[2];},0);});
+    faces.forEach(function(f,i){path(f.map(function(k){return out[k];}),['#4F78BD10','#4F78BD18','#4F78BD25'][i%3],null);});edges.forEach(function(e){line(out[e[0]],out[e[1]],'#4F78BDce',1.5);});
+  }
+  if(state.rowMode)verts.forEach(function(v,i){if(i!==0)line(v,out[i],'#BC608F70',.85,[3,5]);});
+}
+function updateDimensionNotice(){
+  const notice=$('dimension-notice'),currentRank=rank(state.current),key=state.dim+':'+currentRank;
+  if(notice.dataset.rankState!==key){notice.dataset.rankState=key;notice.hidden=currentRank>=state.dim;}
+  if(notice.hidden||!state.width||!state.height)return;
+  const points=shapeVertices().map(function(vertex){return project(multiply(state.current,vertex));}),right=Math.max(...points.map(function(point){return point[0];})),top=Math.min(...points.map(function(point){return point[1];})),bottom=Math.max(...points.map(function(point){return point[1];}));
+  const gap=state.dim===3?72:18,x=Math.max(12,Math.min(right+gap,state.width-notice.offsetWidth-12)),y=Math.max(76,Math.min((top+bottom)/2+24,state.height-notice.offsetHeight-70));
+  notice.style.left=Math.round(x)+'px';notice.style.top=Math.round(y)+'px';
+}
+function draw(){
+  if(!state.width||!state.height){updateDimensionNotice();return;}pen.setTransform(state.ratio,0,0,state.ratio,0,0);pen.clearRect(0,0,state.width,state.height);fitScale();updateDimensionNotice();pen.save();pen.beginPath();pen.rect(0,57,state.width,state.height-104);pen.clip();
+  if(state.dim===2)drawGrid2D();else drawGrid3D();if(state.showShape)drawShape();const origin=Array(state.dim).fill(0);
+  if(state.showBasis){const palette=[colors.x,colors.y,colors.z];for(let i=0;i<state.dim;i++){const e=origin.slice();e[i]=1;arrow(origin,e,palette[i]+'80',1,'',true);arrow(origin,multiply(state.current,e),palette[i],state.focusCell&&state.focusCell.col===i?3.5:1.8,['M(t)e₁','M(t)e₂','M(t)e₃'][i]);}}
+  const before=sourceVector(),current=multiply(state.current,state.vector);
+  arrow(origin,before,colors.orange,2,'',true);
+  const initialLabel=project(before);label('固定 e₁ '+tuple(before),initialLabel[0]+10,initialLabel[1]+24,colors.orange,10);
+  const goal=project(state.target);pen.beginPath();pen.arc(goal[0],goal[1],state.dim===2?6:4,0,Math.PI*2);pen.fillStyle='#FCFCFF';pen.fill();pen.strokeStyle=colors.green;pen.lineWidth=1.7;pen.stroke();
+  const now=project(current);if(Math.hypot(goal[0]-now[0],goal[1]-now[1])>20)label('目标 Me₁ '+tuple(state.target),goal[0]+10,goal[1]+13,'#4F78BD',10);
+  if(state.rowMode){line(before,current,'#BC608F',1.4,[4,4]);label('R'+(state.rowIndex+1)+' × k(t)',18,state.height-65,'#6C7093',10);}
+  if(state.animation==='rotation'){let previous=state.vector;for(let k=1;k<=48;k++){const next=multiply(matrixAt(k/48),state.vector);line(previous,next,'#4F78BD44',1);previous=next;}}
+  arrow(origin,current,colors.green,2.7,'M(t)e₁ '+tuple(current));pen.beginPath();pen.arc(view.x,view.y,3,0,Math.PI*2);pen.fillStyle='#6C7093';pen.fill();pen.restore();
+}
+function resize(){const rect=$('stage').getBoundingClientRect();state.width=rect.width;state.height=rect.height;state.ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(rect.width*state.ratio);canvas.height=Math.round(rect.height*state.ratio);draw();}
+function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('show');toastTimer=setTimeout(function(){$('toast').classList.remove('show');},2400);}
+function frame(now){
+  const dt=state.lastFrame?Math.min((now-state.lastFrame)/1000,.1):0;state.lastFrame=now;
+  if(state.running&&!document.hidden){
+    if(state.loopPlayback){
+      state.phase=(state.phase+dt*state.speed)%5;
+      state.progress=state.phase<2?state.phase/2:state.phase<2.5?1:state.phase<4.5?(4.5-state.phase)/2:0;
+    }else{state.phase=Math.min(2,state.phase+dt*state.speed);state.progress=state.phase/2;}
+    state.progress=Math.max(0,Math.min(1,state.progress));state.current=matrixAt(state.progress);
+    if(!state.loopPlayback&&state.progress>=1)displayTargetResult();
+    else{draw();if(now-state.uiTime>45){updateCurrentUI();state.uiTime=now;}}
+  }
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll('[data-lesson]').forEach(function(button){button.addEventListener('click',function(){loadLesson(button.dataset.lesson);toast('已载入'+names[button.dataset.lesson]+'示例，可修改矩阵和向量。');});});
+document.querySelectorAll('[data-dim]').forEach(function(button){button.addEventListener('click',function(){const n=Number(button.dataset.dim);if(n===state.dim)return;state.dim=n;state.yaw=.72;state.pitch=.55;loadLesson(state.lesson==='custom'?'rotation':state.lesson,0,true);toast('已切换为 '+n+' × '+n+' 矩阵，并载入对应示例。');});});
+$('preset').addEventListener('change',function(){const item=state.presetList[Number(this.value)];if(!item)return;state.rotationIntent=item.rotation||null;state.matrix=copyMatrix(item.A);if(state.rowMode){state.rowBase=copyMatrix(item.base);state.rowIndex=item.row;state.rowFactor=item.k;}state.zoom=1;buildEditors();applyMatrix(false);});
+document.querySelectorAll('[data-rotation-axis]').forEach(function(button){button.addEventListener('click',function(){const rotation=matchingRotationIntent();if(state.dim===3&&rotation)setRotationTarget(button.dataset.rotationAxis,rotation.degrees);});});
+$('rotation-degrees').addEventListener('input',function(){const rotation=matchingRotationIntent();setRotationTarget(rotation?rotation.axis:'z',Number(this.value),true);});
+$('rotation-degrees').addEventListener('change',finishModelSlider);$('rotation-degrees').addEventListener('pointercancel',finishModelSlider);
+$('row-index').addEventListener('change',function(){
+  state.rowIndex=Number(this.value);state.matrixSliderRow=state.rowIndex;
+  const candidate=draftData(),A=candidate?candidate.matrix:state.matrix,k=A[state.rowIndex][state.rowIndex];
+  if(k!==0){state.rowFactor=k;setFactorFields(k,true);}syncModelSliders();updateInputMeaning();renderProcess();draw();
+});
+$('row-factor-choice').addEventListener('change',function(){
+  if(this.value==='custom'){$('row-custom-factor').hidden=false;$('row-factor').focus();return;}
+  $('row-factor').value=this.value;$('row-custom-factor').hidden=true;markDirty.call(this);
+});
+$('row-factor').addEventListener('input',markDirty);
+$('controls').addEventListener('click',function(event){const button=event.target.closest('button[data-factor],button[data-factor-sign]');if(!button||!state.rowMode)return;let k=button.dataset.factorSign?-state.rowFactor:parseNumber(button.dataset.factor);if(k===null||k===0)return;if(button.dataset.fraction&&state.rowFactor<0)k=-k;setFactorFields(k,true);if(commitLiveSlider($('row-factor')))displayTargetResult();});
+$('data-target').addEventListener('change',function(){
+  selectPrimaryTarget(this.value);
+});
+$('data-slider').addEventListener('input',function(){
+  const input=dataInput();if(!input)return;input.value=String(Number(this.value));commitLiveSlider(input);
+});
+$('data-slider').addEventListener('change',finishModelSlider);
+$('data-slider').addEventListener('pointercancel',finishModelSlider);
+$('row-factor-range').addEventListener('input',function(){
+  let k=Math.round(Number(this.value)*20)/20;if(k===0)k=state.rowFactor<0?-.05:.05;
+  setFactorFields(k,true);commitLiveSlider($('row-factor'));setFactorFields(k,true);
+});
+$('row-factor-range').addEventListener('change',finishModelSlider);
+$('row-factor-range').addEventListener('pointercancel',finishModelSlider);
+$('controls').addEventListener('submit',function(event){event.preventDefault();if(readInputs()){applyMatrix(true);toast('目标已更新，保持静止；可按需观看变化过程。');}});
+$('watch-process').addEventListener('click',startWatchingProcess);
+$('play').addEventListener('click',function(){
+  if(state.running){setRunning(false);updateCurrentUI();return;}
+  if(!state.dirty&&state.viewMode==='process'&&(state.progress<1||state.loopPlayback)){setRunning(true);updateCurrentUI();return;}
+  startWatchingProcess();
+});
+$('show-result').addEventListener('click',function(){if(state.dirty){if(!readInputs())return;applyMatrix(true);}displayTargetResult();});
+$('restart').addEventListener('click',startWatchingProcess);
+$('process-loop').addEventListener('change',function(){
+  state.loopPlayback=this.checked;if(!this.checked&&state.viewMode==='process')state.phase=state.progress*2;
+  setRunning(state.running);updateCurrentUI();
+});
+$('speed').addEventListener('change',function(){state.speed=Number(this.value);});
+$('progress').addEventListener('input',function(){
+  const t=Number(this.value)/1000;
+  if(state.dirty){if(!readInputs()){this.value=String(Math.round(state.progress*1000));return;}applyMatrix(true);}
+  state.sliderEditing=false;state.viewMode=t===1?'result':'process';setRunning(false);state.progress=t;state.phase=t*2;state.current=matrixAt(t);draw();updateCurrentUI();
+});
+[['show-shape','showShape'],['show-basis','showBasis'],['show-grid','showGrid']].forEach(function(pair){$(pair[0]).addEventListener('change',function(){state[pair[1]]=this.checked;draw();});});
+$('zoom-in').addEventListener('click',function(){state.zoom=Math.min(5,state.zoom*1.2);draw();});$('zoom-out').addEventListener('click',function(){state.zoom=Math.max(.25,state.zoom/1.2);draw();});$('fit-view').addEventListener('click',function(){state.zoom=1;state.yaw=.72;state.pitch=.55;draw();});$('top-view').addEventListener('click',function(){state.pitch=Math.PI/2;state.yaw=-Math.PI/2;draw();});
+canvas.addEventListener('wheel',function(event){event.preventDefault();state.zoom=Math.max(.25,Math.min(5,state.zoom*Math.exp(-event.deltaY*.001)));draw();},{passive:false});
+canvas.addEventListener('pointerdown',function(event){
+  if(event.button!==0)return;const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+  if(state.dim===2){const p=project(state.target);if(Math.hypot(x-p[0],y-p[1])>18||state.dirty)return;drag={kind:'target-vector',id:event.pointerId};setRunning(false);}else drag={kind:'orbit',id:event.pointerId,x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',function(event){
+  if(!drag){if(state.dim===2){const rect=canvas.getBoundingClientRect(),p=project(state.target);canvas.style.cursor=Math.hypot(event.clientX-rect.left-p[0],event.clientY-rect.top-p[1])<18?'grab':'default';}else canvas.style.cursor='grab';return;}if(drag.id!==event.pointerId)return;
+  if(drag.kind==='orbit'){state.yaw+=(event.clientX-drag.x)*.009;state.pitch=Math.max(-1.35,Math.min(1.55,state.pitch+(event.clientY-drag.y)*.007));drag.x=event.clientX;drag.y=event.clientY;canvas.style.cursor='grabbing';}
+  else{
+    const rect=canvas.getBoundingClientRect(),goal=[Math.round((event.clientX-rect.left-view.x)/view.scale*20)/20,Math.round((view.y-(event.clientY-rect.top))/view.scale*20)/20];
+    goal.forEach(function(value,i){vectorInputs[i].value=String(value);matrixInputs[i*state.dim].value=String(value);});commitLiveSlider(vectorInputs[0]);
+  }draw();
+});
+function endDrag(event){if(!drag||drag.id!==event.pointerId)return;const wasVector=drag.kind==='target-vector';drag=null;canvas.style.cursor=state.dim===3?'grab':'default';if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);if(wasVector)finishModelSlider();}
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',function(event){if(event.code==='Space'&&!$('typography-dialog').open&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','SELECT','BUTTON','TEXTAREA','SUMMARY'].includes(document.activeElement.tagName)){event.preventDefault();$('play').click();}});
+$('math-details').addEventListener('toggle',updateCurrentUI);
+setupLearningLayout();setupTypography();buildEditors();applyMatrix(false);new ResizeObserver(resize).observe($('stage'));resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
