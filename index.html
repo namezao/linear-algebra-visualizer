@@ -259,6 +259,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.045;
 <style id="practice-layout">
 .practice-toggle{border:1px solid #FFFFFFA8;border-radius:9px;background:#262277;color:#fff;padding:7px 14px;min-height:38px;font-size:calc(11px * var(--text-scale,1.2));font-weight:700;white-space:nowrap}
 .practice-toggle:hover{background:#403B92}.practice-toggle[aria-pressed="true"]{background:#ECEBFA;color:#262277;border-color:#C9C8E1}
+.learning-navigation{display:flex;align-items:stretch;gap:12px;flex-shrink:0;margin-bottom:12px;min-width:0}.learning-navigation>.lesson-grid{flex:1;min-width:0;margin-bottom:0}.practice-entry{display:flex;align-items:center;justify-content:center;gap:12px;min-width:136px;border-radius:15px;padding:12px 18px;box-shadow:0 6px 20px #26227718}.practice-entry small{font-size:calc(10px * var(--text-scale,1.2));font-weight:400;color:#E2E1FB}.practice-entry:focus-visible{outline-color:#FFFFFF}
 main.practice-page{max-width:1280px;display:block;height:auto;min-height:calc(100svh - 78px);padding:24px}
 .practice-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
 .practice-intro h1{font-size:calc(25px * var(--text-scale,1.2));color:#262277;margin:0 0 5px;letter-spacing:0}
@@ -285,6 +286,7 @@ main.practice-page{max-width:1280px;display:block;height:auto;min-height:calc(10
 html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .header-note{display:none}
 @media(min-width:1101px){.practice-page{flex:none}}
 @media(max-width:780px){
+  .learning-navigation{flex-direction:column;gap:8px;margin-bottom:12px}.practice-entry{justify-content:space-between;min-height:44px;border-radius:10px;padding:9px 14px}
   body[data-page="practice"]{scroll-padding-top:12px}.header-note{display:none}.header-right{gap:7px}.practice-toggle{min-height:40px;padding:6px 10px;font-size:12px}
   main.practice-page{padding:18px 12px 28px;min-height:calc(100svh - 58px)}.practice-intro{align-items:flex-start;margin-bottom:14px;gap:10px}.practice-intro h1{font-size:calc(21px * var(--text-scale,1.2))}.practice-intro p{font-size:calc(10px * var(--text-scale,1.2))}.practice-return{font-size:12px;padding:8px 10px}
   .practice-shell{grid-template-columns:minmax(0,1fr);gap:12px}.practice-nav{grid-row:1;position:static;padding:14px;border-radius:12px}.practice-nav h2{display:none}.practice-progress{margin:9px 0 12px}.practice-numbers{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.question-number{min-height:32px;font-size:12px}.practice-nav-note{margin:12px 0 8px;font-size:11px}.practice-reset{width:auto;min-height:36px;padding:5px 12px;font-size:12px}.practice-completion{font-size:12px;margin-top:10px;padding:10px}
@@ -296,15 +298,15 @@ html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .h
 <body>
 <header class="topbar"><div class="topbar-inner">
   <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M5 19V7l8-4 8 4v12l-8 4-8-4Z" stroke="currentColor" stroke-width="1.3"/><path d="m5 7 8 4 8-4M13 11v12M5 19l8-4 8 4" stroke="currentColor" stroke-width="1.3"/><path d="M13 3v12" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/></svg></div><div><div class="brand-name">向量之间</div><div class="brand-en">LINEAR ALGEBRA LAB</div></div></div>
-  <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="practice-toggle" id="practice-open" type="button" aria-controls="practice-page" aria-pressed="false">练习题</button><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
+  <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
 </div></header>
 <main id="simulation-page">
 <section class="intro" aria-label="实验室简介"><div><div class="eyebrow">EXPLORE THE GEOMETRY OF MATRICES</div><h1>让抽象的变换，<span>变得清晰可见。</span></h1><p>从固定单位矩阵出发，拖动设置变换后的目标数据，观察空间如何变化。</p></div><div class="intro-formula" aria-hidden="true"><span class="equation">I → M(t) → M</span><span class="caption">不止是数字运算<br>也是空间的重新塑造</span></div></section>
-<nav class="lesson-grid" aria-label="选择知识点">
+<div class="learning-navigation"><nav class="lesson-grid" aria-label="选择知识点">
   <button class="lesson" data-lesson="rotation" aria-pressed="true"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M22.8 10a9 9 0 1 0 1 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M23 4v6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10v5l4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><span class="lesson-title">旋转<span class="lesson-en">ROTATION</span></span><span class="lesson-description">改变方向，保持长度</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
   <button class="lesson" data-lesson="scale" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="15" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M5 11V5h20v20h-6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><path d="m13 17 9-9m-5 0h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">缩放<span class="lesson-en">ROW SCALING</span></span><span class="lesson-description">选择一行，乘以非零数 k</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
   <button class="lesson" data-lesson="shear" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 24V8h15v16H5Z" stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" stroke-dasharray="3 3"/><path d="m5 24 7-16h14l-7 16H5Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 4h11m-3-2 3 2-3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">剪切<span class="lesson-en">SHEAR</span></span><span class="lesson-description">让形状倾斜，保持面积或体积</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
-</nav>
+</nav><button class="practice-toggle practice-entry" id="practice-open" type="button" aria-controls="practice-page"><span>练习题 →</span><small>10 题</small></button></div>
 <section class="workspace" aria-label="矩阵变换交互实验">
   <div class="workspace-head"><div class="workspace-title"><span class="small-square"></span>几何演示空间<small id="type-badge">旋转变换</small></div><div class="workspace-tools"><span class="autosave"><i class="status-dot"></i><span id="input-status">矩阵已应用</span></span><div class="segmented" aria-label="选择矩阵阶数"><button data-dim="2" aria-pressed="true">2 × 2</button><button data-dim="3" aria-pressed="false">3 × 3</button></div></div></div>
   <div class="workspace-body"><div class="visual-column">
@@ -426,13 +428,13 @@ function resetPractice(){practiceState.index=0;practiceState.answers=Array(pract
 function syncPracticePage(){
   const practice=location.hash==='#practice',wasPractice=document.body.dataset.page==='practice';
   if(practice&&!wasPractice){practiceState.simulationScroll=window.scrollY;setRunning(false);updateCurrentUI();clearTimeout(toastTimer);$('toast').classList.remove('show');}
-  $('simulation-page').hidden=practice;$('practice-page').hidden=!practice;document.body.dataset.page=practice?'practice':'simulation';document.documentElement.dataset.page=document.body.dataset.page;$('practice-open').textContent=practice?'返回演示':'练习题';$('practice-open').setAttribute('aria-pressed',String(practice));
+  $('simulation-page').hidden=practice;$('practice-page').hidden=!practice;document.body.dataset.page=practice?'practice':'simulation';document.documentElement.dataset.page=document.body.dataset.page;
   document.title=practice?'知识点练习 · 线性代数几何实验室':'向量之间 · 线性代数几何实验室';
   if(practice){renderPractice();window.scrollTo(0,0);$('practice-title').focus({preventScroll:true});}
   else if(wasPractice){resize();window.scrollTo(0,practiceState.simulationScroll);$('practice-open').focus({preventScroll:true});}
 }
 function setupPractice(){
-  $('practice-open').addEventListener('click',function(){location.hash=location.hash==='#practice'?'simulation':'practice';});$('practice-return').addEventListener('click',function(){location.hash='simulation';});
+  $('practice-open').addEventListener('click',function(){location.hash='practice';});$('practice-return').addEventListener('click',function(){location.hash='simulation';});
   $('practice-prev').addEventListener('click',function(){goPractice(practiceState.index-1);});$('practice-next').addEventListener('click',function(){goPractice(practiceState.index+1);});$('practice-reset').addEventListener('click',function(){resetPractice();$('practice-title').focus({preventScroll:true});window.scrollTo(0,0);});
   window.addEventListener('hashchange',syncPracticePage);syncPracticePage();
 }
