@@ -155,13 +155,150 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.045;
 .dimension-notice{position:absolute;top:0;left:0;z-index:5;padding:8px 15px;border:1px solid #DCA5C2;border-radius:10px;background:#FFF8FCF2;box-shadow:0 3px 12px #77275612;color:#8E3268;font:700 calc(24px * var(--text-scale,1.2))/1.4 var(--sans);letter-spacing:2px;white-space:nowrap;pointer-events:none}
 </style>
 <!-- Theme: pink-blue gradient, based on the user palette #FFCEE3 / #678EC9 / #262277. -->
+<style id="responsive-layout">
+@media(min-width:781px) and (max-width:1100px){
+  .topbar{height:62px}main{padding:16px 20px 24px}
+  .intro{padding:14px 18px;gap:14px;margin-bottom:14px}.intro .eyebrow,.intro-formula{display:none}
+  .intro h1{font-size:calc(24px * var(--text-scale,1.2))}.intro p{font-size:calc(11px * var(--text-scale,1.2))}
+  .lesson-grid{margin-bottom:14px;gap:10px}.lesson{min-height:72px}
+  .workspace-body{grid-template-rows:minmax(720px,auto) auto}
+  .transport-top{display:grid;grid-template-columns:minmax(0,1fr) 36px 36px 62px;gap:7px}
+  .transport-top .watch-button{grid-column:1;grid-row:1;justify-content:center;white-space:nowrap;padding:7px}
+  .transport-top .play-button{grid-column:2;grid-row:1;width:36px;height:36px}
+  .transport-top #restart{grid-column:3;grid-row:1}.transport-top #speed{grid-column:4;grid-row:1;width:100%}
+  .transport-top .transport-label{grid-column:1/4;grid-row:2;min-width:0;white-space:normal}
+  .transport-top #show-result{grid-column:4;grid-row:2}.transport-top .icon-button{height:36px;padding:0 4px;white-space:nowrap}
+  .transport-top .speed-select{min-height:36px}.transport-label span{display:none}
+  .stage-bottom{flex-wrap:wrap;gap:7px}.legend{width:100%;gap:10px}
+  .view-actions .icon-button{white-space:nowrap;min-width:34px;height:34px}
+}
+/* On phones, keep geometry in view while editing the controls below it. */
+@media(max-width:780px){
+  html{scroll-padding-top:calc(clamp(240px,34svh,300px) + 12px)}
+  body{padding-bottom:env(safe-area-inset-bottom,0px)}
+  main{padding:12px max(10px,env(safe-area-inset-left,0px)) 20px}
+  .topbar{height:58px}.topbar-inner{padding:0 14px;gap:10px}
+  .brand{gap:9px}.brand-mark{width:32px;height:32px;border-radius:9px}
+  .header-right{gap:0}.type-open{min-height:40px;padding:7px 10px}
+  .intro{display:none}
+  .lesson-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .lesson{min-width:0;min-height:54px;padding:8px;gap:7px;justify-content:center;border-radius:12px}
+  .lesson-icon{width:28px;height:30px;border-radius:8px}.lesson-icon svg{width:22px;height:22px}
+  .lesson-title{font-size:calc(13px * var(--text-scale,1.2));white-space:nowrap}
+  .lesson-description,.lesson-en,.lesson-check{display:none!important}
+  .workspace{overflow:visible;border-radius:14px;backdrop-filter:none}
+  .workspace-head{height:52px;padding:0 12px;border-radius:14px 14px 0 0;gap:8px}
+  .workspace-title{font-size:calc(12px * var(--text-scale,1.2));gap:7px;white-space:nowrap}
+  .workspace-tools{gap:0}.segmented{display:flex}.segmented button{min-height:40px;padding:5px 10px}
+  .workspace-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"visual" "inputs" "playback" "learning";grid-template-rows:auto;height:auto;min-width:0}
+  .visual-column{display:contents}
+  .stage{grid-area:visual;position:sticky;top:0;align-self:start;z-index:8;height:clamp(240px,34svh,300px);min-height:0;box-shadow:0 8px 18px #26227712;border-bottom:1px solid #DDE2F0}
+  .stage-top{top:10px;left:10px;right:10px;gap:6px}
+  .space-pill{padding:4px 7px;font-size:calc(9px * var(--text-scale,1.2));gap:5px}
+  .space-pill strong{font-size:calc(12px * var(--text-scale,1.2))}
+  .stage-hint{max-width:140px;padding-top:4px;font-size:calc(8.5px * var(--text-scale,1.2))}
+  .hand-rule{top:46px;left:12px;font-size:calc(9px * var(--text-scale,1.2))}
+  .stage-bottom{left:10px;right:10px;bottom:8px;flex-wrap:nowrap;align-items:flex-end;gap:6px}
+  .legend{width:auto;max-width:calc(100% - 124px);gap:3px 7px;padding:4px 6px;font-size:calc(8px * var(--text-scale,1.2));border-radius:6px}
+  .legend-item{gap:4px;white-space:nowrap}.legend-line{width:11px}
+  .view-actions{gap:4px;margin-left:auto;flex-shrink:0}
+  .view-actions .icon-button{min-width:36px;height:40px;padding:0 7px;font-size:calc(10px * var(--text-scale,1.2))}
+  .view-actions .view-extra{display:none}
+  #controls{display:flex;flex-direction:column;gap:14px;padding:14px;min-width:0;min-height:0;max-height:none;overflow:visible;scrollbar-gutter:auto;border-left:0;border-top:0}
+  #controls>section,#controls>.controls-bottom{min-width:0}
+  #controls .control-title{margin-bottom:8px}
+  #controls .fixed-origin{padding:6px 9px}
+  #controls .matrix-adjust-card>.matrix-editor-row{padding:12px 10px;gap:12px}
+  #controls .matrix-display-cell{min-width:44px;min-height:40px;font-size:calc(13px * var(--text-scale,1.2));padding:4px}
+  #controls .matrix-adjust-card .model-data-bar{padding:10px 12px;gap:5px}
+  #controls .matrix-adjust-card .model-data-bar select{font-size:max(16px,calc(12px * var(--text-scale,1.2)))}
+  #controls select,#controls input[type="text"]{min-height:44px;font-size:max(16px,calc(12px * var(--text-scale,1.2)))}
+  .rotation-axis-buttons button,.fraction-presets button,.matrix-row-tabs button,.row-shortcuts button{min-height:42px}
+  .rotation-controls,#controls .matrix-adjust-card .row-operation{padding:12px}
+  .precision-input summary,.coordinate-editor>summary,.learning-column summary{min-height:44px;display:flex;align-items:center;padding-top:9px;padding-bottom:9px}
+  .visual-toolbar{grid-area:playback;display:flex;flex-direction:column;min-width:0;border-top:1px solid #DDE2F0;background:#fff}
+  .frame-data{padding:12px 14px;gap:12px;justify-content:space-between;flex-wrap:nowrap;min-width:0}
+  .frame-data-heading{min-width:0;flex:1}.frame-data-label{font-size:calc(9px * var(--text-scale,1.2))}
+  .frame-data-label strong{font-size:calc(13px * var(--text-scale,1.2))}
+  .frame-matrix-grid{min-width:126px;max-width:52%;gap:3px 6px;padding:4px 9px}
+  .frame-matrix-grid span{min-width:0;font-size:calc(12px * var(--text-scale,1.2));padding:3px 2px}
+  .transport{padding:12px 14px;border-left:0}.transport-top{grid-template-columns:minmax(0,1fr) 40px 40px 62px;gap:7px}
+  .transport-top .watch-button,.transport-top .play-button,.transport-top .icon-button,.transport-top .speed-select{min-height:42px;height:42px}
+  .transport-top .play-button{width:40px}.transport-top .watch-button{padding:7px;font-size:calc(11px * var(--text-scale,1.2))}
+  .transport-top .transport-label{font-size:calc(10px * var(--text-scale,1.2));white-space:normal}
+  .process-options{margin-bottom:6px}.process-options label,.render-options label{min-height:40px}
+  .process-options small{display:none}.process-options input,.render-options input{width:18px;height:18px}
+  .progress-row{gap:7px}.progress-row>span{white-space:nowrap}
+  .learning-column{min-width:0;max-height:none;overflow:visible;padding:16px 14px;border-radius:0 0 14px 14px}
+  .learning-column .process-columns{grid-template-columns:minmax(0,1fr)}
+  .learning-column .process-intro,.learning-column .insight-card p{font-size:calc(11px * var(--text-scale,1.2))}
+  .type-dialog{width:calc(100% - 24px);max-height:calc(100svh - 32px);padding:18px;overflow-y:auto}
+  .type-size{flex-wrap:wrap}.type-sizes{flex-wrap:wrap}.type-sizes button{min-height:40px}
+  .footer{padding-left:4px;padding-right:4px;font-size:11px;overflow-wrap:anywhere}
+  .toast{width:max-content;max-width:calc(100vw - 28px);bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:9px 12px;font-size:12px;text-align:center}
+}
+@media(pointer:coarse),(max-width:780px){
+  input[type="range"],#controls .matrix-adjust-card #data-slider,.rotation-controls input[type="range"],.factor-drag input[type="range"],.numeric-slider-row input[type="range"]{height:36px;min-height:36px;background:transparent!important;margin:4px 0;touch-action:pan-y}
+  input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:linear-gradient(90deg,#FFCEE3,#C5CEE8 50%,#678EC9)}
+  #controls input[type="range"]::-webkit-slider-thumb,.transport input[type="range"]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+  input[type="range"]::-moz-range-track{height:6px;border-radius:8px;background:linear-gradient(90deg,#FFCEE3,#C5CEE8 50%,#678EC9)}
+  #controls input[type="range"]::-moz-range-thumb,.transport input[type="range"]::-moz-range-thumb{width:20px;height:20px}
+}
+@media(max-width:360px){
+  .brand-en{font-size:8px;letter-spacing:1.2px}.lesson{gap:5px;padding:7px 5px}.lesson-icon{width:24px}
+  .workspace-head{padding:0 9px}.workspace-title{font-size:calc(11px * var(--text-scale,1.2))}
+  .segmented button{padding-left:8px;padding-right:8px}#controls{padding:12px}
+  .transport-top{grid-template-columns:minmax(0,1fr) 36px 36px 55px;gap:5px}.transport-top .play-button{width:36px}
+  .transport{padding:12px}.transport-top .watch-button{font-size:calc(10px * var(--text-scale,1.2))}
+  .legend{font-size:9px;max-width:calc(100% - 120px)}
+}
+@media(max-width:780px) and (max-height:500px){
+  html{scroll-padding-top:12px}.stage{position:relative;height:280px}
+}
+</style>
+<style id="practice-layout">
+.practice-toggle{border:1px solid #FFFFFFA8;border-radius:9px;background:#262277;color:#fff;padding:7px 14px;min-height:38px;font-size:calc(11px * var(--text-scale,1.2));font-weight:700;white-space:nowrap}
+.practice-toggle:hover{background:#403B92}.practice-toggle[aria-pressed="true"]{background:#ECEBFA;color:#262277;border-color:#C9C8E1}
+main.practice-page{max-width:1280px;display:block;height:auto;min-height:calc(100svh - 78px);padding:24px}
+.practice-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+.practice-intro h1{font-size:calc(25px * var(--text-scale,1.2));color:#262277;margin:0 0 5px;letter-spacing:0}
+.practice-intro p{margin:0;color:#57548B;font-size:calc(11px * var(--text-scale,1.2))}
+.practice-return{padding:9px 13px;background:#FFFFFFDF;color:#292650;border:1px solid #FFFFFFD9;border-radius:10px;min-height:42px;white-space:nowrap;font-size:calc(11px * var(--text-scale,1.2))}
+.practice-shell{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+.practice-card,.practice-nav{background:#FFFFFFED;border:1px solid #FFFFFFC7;border-radius:18px;box-shadow:0 12px 40px #26227713;min-width:0}
+.practice-card{padding:26px 30px}.practice-nav{padding:20px;position:sticky;top:16px}
+.practice-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;font-size:calc(10px * var(--text-scale,1.2));color:#6C7093}
+.practice-tag{padding:4px 9px;border-radius:6px;background:#ECEBFA;color:#403B8B;font-weight:700}
+.practice-stem{padding:0;border:0;margin:0;min-width:0}.practice-stem legend{display:block;padding:0;margin-bottom:14px;width:100%;font-size:calc(16px * var(--text-scale,1.2));font-weight:700;color:#292650;line-height:1.8;overflow-wrap:anywhere}
+.practice-matrix{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(110deg,#F0F4FD,#FFF6FB);border:1px solid #E0E4F1;border-radius:10px;margin-bottom:18px;color:#292650}
+.practice-matrix>span{font:italic calc(22px * var(--text-scale,1.2)) Georgia,serif}.practice-matrix-values{position:relative;padding:4px 13px;display:grid;gap:7px 19px;font:calc(14px * var(--text-scale,1.2)) var(--mono)}
+.practice-matrix-values:before,.practice-matrix-values:after{content:"";position:absolute;top:0;bottom:0;width:5px;border:1.5px solid #8A87AD}.practice-matrix-values:before{left:0;border-right:0}.practice-matrix-values:after{right:0;border-left:0}.practice-matrix-values span{text-align:center}
+.practice-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.practice-option{position:relative;display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #DDE2F0;background:#FFF;border-radius:10px;min-height:52px;cursor:pointer;color:#3A3761;font-size:calc(12px * var(--text-scale,1.2));line-height:1.7;overflow-wrap:anywhere}
+.practice-option:hover{border-color:#8F8BBE;background:#F6F5FD}.practice-option:focus-within{outline:3px solid #678EC9;outline-offset:2px}.practice-option input{flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:#262277}.practice-option-letter{font:700 calc(11px * var(--text-scale,1.2)) var(--mono);color:#6C7093}.practice-option-text{min-width:0;flex:1}.practice-option-mark{font-size:calc(10px * var(--text-scale,1.2));font-weight:700;flex:0 0 auto}
+.practice-option.is-locked{cursor:default}.practice-option.is-correct{background:#EEF7F3;border-color:#8BB8A1;color:#27664B}.practice-option.is-wrong{background:#FFF1F6;border-color:#D5A0B8;color:#8E3268}.practice-option input:disabled{opacity:1}
+.practice-feedback{margin-top:20px;padding:18px;background:#F4F5FC;border:1px solid #DDE2F0;border-radius:12px;scroll-margin-top:20px}.practice-feedback:focus{outline:2px solid #8F8BBE;outline-offset:3px}.practice-feedback h2{margin:0 0 8px;font-size:calc(14px * var(--text-scale,1.2));color:#8E3268}.practice-feedback[data-correct="true"] h2{color:#27664B}.practice-answer{font-weight:700;color:#292650;font-size:calc(12px * var(--text-scale,1.2));margin:0 0 8px}.practice-explanation{margin:0;color:#57548B;font-size:calc(11px * var(--text-scale,1.2));line-height:1.9;overflow-wrap:anywhere}
+.practice-paging{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #E6E7F0;margin-top:24px;padding-top:18px}.practice-paging button,.practice-reset{border:1px solid #D9DFF0;border-radius:8px;padding:9px 13px;min-height:42px;background:#fff;color:#4E4A80;font-size:calc(11px * var(--text-scale,1.2))}.practice-paging button:last-child{background:#262277;color:#fff;border-color:#262277}.practice-paging button:disabled,.practice-reset:disabled{opacity:.4;cursor:default}.practice-step{font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#6C7093;white-space:nowrap}
+.practice-nav h2{margin:0 0 12px;font-size:calc(13px * var(--text-scale,1.2));color:#292650}.practice-stat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#57548B;font-size:calc(10px * var(--text-scale,1.2))}.practice-stat strong{color:#262277}.practice-progress{appearance:none;display:block;width:100%;height:6px;margin:12px 0 16px;border:0;border-radius:6px;overflow:hidden;background:#E8EAF5}.practice-progress::-webkit-progress-bar{background:#E8EAF5}.practice-progress::-webkit-progress-value{background:linear-gradient(90deg,#678EC9,#6861AE)}.practice-progress::-moz-progress-bar{background:#6861AE}
+.practice-numbers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.question-number{position:relative;min-width:0;min-height:36px;border:1px solid #DEE2F0;background:#F6F7FC;color:#57548B;border-radius:7px;font:calc(12px * var(--text-scale,1.2)) var(--mono)}.question-number[aria-current="step"]{outline:2px solid #262277;outline-offset:1px}.question-number[data-status="correct"]{background:#EDF6F1;color:#27664B;border-color:#A9C8B8}.question-number[data-status="wrong"]{background:#FFF0F6;color:#8E3268;border-color:#DEB8CA}.question-number[data-status="correct"]:after,.question-number[data-status="wrong"]:after{content:"✓";position:absolute;right:1px;top:-3px;font:10px var(--sans)}.question-number[data-status="wrong"]:after{content:"×"}
+.practice-nav-note{margin:14px 0;color:#6C7093;font-size:calc(10px * var(--text-scale,1.2));line-height:1.9}.practice-reset{width:100%}.practice-completion{padding:12px;background:#ECEBFA;border-radius:8px;color:#403B8B;margin:14px 0 0;font-size:calc(11px * var(--text-scale,1.2));line-height:1.8}
+html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .header-note{display:none}
+@media(min-width:1101px){.practice-page{flex:none}}
+@media(max-width:780px){
+  body[data-page="practice"]{scroll-padding-top:12px}.header-note{display:none}.header-right{gap:7px}.practice-toggle{min-height:40px;padding:6px 10px;font-size:12px}
+  main.practice-page{padding:18px 12px 28px;min-height:calc(100svh - 58px)}.practice-intro{align-items:flex-start;margin-bottom:14px;gap:10px}.practice-intro h1{font-size:calc(21px * var(--text-scale,1.2))}.practice-intro p{font-size:calc(10px * var(--text-scale,1.2))}.practice-return{font-size:12px;padding:8px 10px}
+  .practice-shell{grid-template-columns:minmax(0,1fr);gap:12px}.practice-nav{grid-row:1;position:static;padding:14px;border-radius:12px}.practice-nav h2{display:none}.practice-progress{margin:9px 0 12px}.practice-numbers{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.question-number{min-height:32px;font-size:12px}.practice-nav-note{margin:12px 0 8px;font-size:11px}.practice-reset{width:auto;min-height:36px;padding:5px 12px;font-size:12px}.practice-completion{font-size:12px;margin-top:10px;padding:10px}
+  .practice-card{padding:18px 15px;border-radius:12px}.practice-kicker{margin-bottom:14px}.practice-stem legend{font-size:calc(14px * var(--text-scale,1.2))}.practice-option{padding:12px 10px;font-size:calc(12px * var(--text-scale,1.2));gap:8px}.practice-option-mark{font-size:11px}.practice-feedback{padding:14px}.practice-paging{gap:8px;margin-top:20px}.practice-paging button{min-height:44px}.practice-matrix{padding:12px}
+}
+@media(max-width:430px){.brand-en{display:none}.brand-name{letter-spacing:0}.brand{gap:7px}.brand-mark{width:28px;height:30px}.topbar-inner{padding:0 10px;gap:7px}.header-right{gap:5px}.type-open{padding:6px 8px;font-size:11px}.practice-toggle{padding:6px 8px;font-size:12px}.practice-numbers{grid-template-columns:repeat(5,minmax(0,1fr))}.question-number{min-height:34px}.practice-stat{font-size:12px}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
   <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M5 19V7l8-4 8 4v12l-8 4-8-4Z" stroke="currentColor" stroke-width="1.3"/><path d="m5 7 8 4 8-4M13 11v12M5 19l8-4 8 4" stroke="currentColor" stroke-width="1.3"/><path d="M13 3v12" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/></svg></div><div><div class="brand-name">向量之间</div><div class="brand-en">LINEAR ALGEBRA LAB</div></div></div>
-  <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
+  <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="practice-toggle" id="practice-open" type="button" aria-controls="practice-page" aria-pressed="false">练习题</button><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
 </div></header>
-<main>
+<main id="simulation-page">
 <section class="intro" aria-label="实验室简介"><div><div class="eyebrow">EXPLORE THE GEOMETRY OF MATRICES</div><h1>让抽象的变换，<span>变得清晰可见。</span></h1><p>从固定单位矩阵出发，拖动设置变换后的目标数据，观察空间如何变化。</p></div><div class="intro-formula" aria-hidden="true"><span class="equation">I → M(t) → M</span><span class="caption">不止是数字运算<br>也是空间的重新塑造</span></div></section>
 <nav class="lesson-grid" aria-label="选择知识点">
   <button class="lesson" data-lesson="rotation" aria-pressed="true"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M22.8 10a9 9 0 1 0 1 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M23 4v6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10v5l4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><span class="lesson-title">旋转<span class="lesson-en">ROTATION</span></span><span class="lesson-description">改变方向，保持长度</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
@@ -207,6 +344,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.045;
 <details class="explanation" id="math-details"><summary>展开计算过程与动画说明</summary><div class="explanation-body"><div id="calculation"></div><div class="current-matrix" id="current-matrix"></div><div id="animation-note"></div><div>数值秩使用相对容差 10⁻⁹（以 1 为最小尺度）。参考模型为边长 1 的单位正方形／单位立方体；目标矩阵 M 的面积／体积缩放倍数为 |det(M)|；起点始终为固定单位矩阵 I。</div></div></details>
 <footer class="footer"><span class="footer-left"><i class="status-dot"></i>纯本地运行 · 无需安装或联网 · 支持键盘 Tab 操作</span><span>向量之间 / 线性代数小组作业 · 矩阵输入模式</span></footer>
 </main>
+<main id="practice-page" class="practice-page" aria-labelledby="practice-title" hidden>
+  <div class="practice-intro"><div><h1 id="practice-title" tabindex="-1">知识点练习</h1><p>旋转 · 缩放 · 剪切　共 10 题，选择后即看答案与解析。</p></div><button id="practice-return" class="practice-return" type="button">← 返回演示</button></div>
+  <div class="practice-shell">
+    <article class="practice-card" id="practice-card" aria-label="当前练习题">
+      <div class="practice-kicker"><span class="practice-tag" id="practice-topic"></span><span id="practice-kind"></span></div>
+      <fieldset class="practice-stem"><legend id="practice-question"></legend><div class="practice-matrix" id="practice-matrix" hidden></div><div class="practice-choices" id="practice-choices"></div></fieldset>
+      <section class="practice-feedback" id="practice-feedback" aria-live="polite" aria-atomic="true" aria-labelledby="practice-feedback-title" tabindex="-1" hidden><h2 id="practice-feedback-title"></h2><p class="practice-answer" id="practice-answer"></p><p class="practice-explanation" id="practice-explanation"></p></section>
+      <div class="practice-paging"><button id="practice-prev" type="button">← 上一题</button><span id="practice-step" class="practice-step"></span><button id="practice-next" type="button">下一题 →</button></div>
+    </article>
+    <aside class="practice-nav" id="practice-nav" aria-label="练习进度与选题"><h2>答题进度</h2><div class="practice-stat"><span id="practice-count"></span><strong id="practice-score"></strong></div><progress class="practice-progress" id="practice-progress" max="10" value="0" aria-label="已完成题数"></progress><nav class="practice-numbers" id="practice-numbers" aria-label="选择题号"></nav><p class="practice-nav-note">每题只记录首次选择。可点击题号回看答案与解析。</p><button class="practice-reset" id="practice-reset" type="button">重新练习</button><p class="practice-completion" id="practice-completion" role="status" hidden></p></aside>
+  </div>
+</main>
 <dialog class="type-dialog" id="typography-dialog" aria-labelledby="typography-title">
   <div class="type-dialog-head"><div><h2 id="typography-title">选一种喜欢的字体</h2><p>点击预览卡片，即可应用到页面。</p></div><button class="type-close" id="typography-close" aria-label="关闭字体选择">×</button></div>
   <div class="type-grid" id="type-grid" aria-label="字体方案"></div>
@@ -230,6 +379,63 @@ const typefaces=[
 const typography={font:'noto',scale:1.2};
 let matrixInputs=[],vectorInputs=[],frameCells=[],matrixReadouts=[],matrixRowTabs=[],matrixRowGroups=[],matrixSliderInputs=[],matrixSliderOutputs=[],vectorSliderInputs=[],vectorSliderOutputs=[],drag=null,toastTimer;
 let view={x:0,y:0,scale:60};
+const practiceQuestions=[
+  {topic:'旋转',type:'choice',prompt:'二维平面中，将点 (1, 0) 绕原点逆时针旋转 90°，得到哪个点？',options:['(1, 0)','(0, 1)','(−1, 0)','(0, −1)'],correct:1,explanation:'逆时针旋转 90° 时，坐标变化为 x′ = −y，y′ = x。因此 (1, 0) 变为 (0, 1)。几何上，沿 x 轴正方向的单位向量转到 y 轴正方向，长度仍为 1。'},
+  {topic:'旋转',type:'choice',prompt:'在三维右手坐标系中，将点 (1, 0, 0) 绕 z 轴正向旋转 90°，得到哪个点？',options:['(1, 0, 0)','(0, 0, 1)','(0, 1, 0)','(0, −1, 0)'],correct:2,explanation:'正向旋转遵循右手定则：右手拇指指向 z 轴正方向，四指弯曲方向为正向。绕 z 轴旋转时 z 坐标不变，正向 90° 将 x 轴正方向转到 y 轴正方向，所以结果是 (0, 1, 0)。'},
+  {topic:'旋转',type:'judgment',prompt:'判断：纯旋转变换保持向量的长度和向量之间的夹角不变。',options:['正确','错误'],correct:0,explanation:'这句话描述了纯旋转的基本性质。旋转矩阵的列向量相互正交且长度为 1，因而保持向量长度和向量间的夹角。注意，处于旋转轴上的向量，或旋转整圈时，向量方向也可能保持不变。'},
+  {topic:'缩放',type:'choice',prompt:'从二维单位矩阵 I 出发，将第 2 行乘以 1/2。点 (2, 4) 经过该变换后，坐标是多少？',matrix:[['1','0'],['0','1/2']],options:['(1, 2)','(2, 8)','(1, 4)','(2, 2)'],correct:3,explanation:'第 2 行决定输出的 y 坐标。将单位矩阵第 2 行乘以 1/2，得到 x′ = x、y′ = y/2。代入 (2, 4)，结果为 (2, 2)，即只沿 y 方向压缩为原来的一半。'},
+  {topic:'缩放',type:'judgment',prompt:'判断：从单位矩阵出发，将第 1 行乘以 −2，会使 x 坐标反向，并使其绝对值变为原来的 2 倍；其余坐标不变。',options:['正确','错误'],correct:0,explanation:'对应的坐标关系是 x′ = −2x，其余坐标保持不变。负号让 x 方向反向，绝对值 2 表示该方向的长度放大为 2 倍。原来在 x = 0 上的点仍在 x = 0 上。'},
+  {topic:'缩放与降维',type:'judgment',prompt:'判断：从三维单位矩阵出发，将第 3 行乘以 0，仍是可逆的行倍乘变换，而且立方体体积不变。',options:['正确','错误'],correct:1,explanation:'行倍乘作为可逆初等行变换，要求倍数 k ≠ 0。若第 3 行变为零行，所有点的 z′ 都为 0，单位立方体被压到 xy 平面；此时矩阵秩为 2、行列式为 0，体积变为 0，变换不可逆。网页的行倍乘滑条会跳过 0。'},
+  {topic:'剪切',type:'choice',prompt:'二维剪切矩阵如下。点 (1, 2) 变换后的坐标是多少？',matrix:[['1','2'],['0','1']],options:['(3, 2)','(1, 4)','(5, 2)','(2, 5)'],correct:2,explanation:'矩阵对应 x′ = x + 2y、y′ = y。将 (1, 2) 代入，得到 x′ = 1 + 2 × 2 = 5、y′ = 2。点的高度不变，沿 x 方向移动 2y = 4，因而结果是 (5, 2)。'},
+  {topic:'剪切',type:'choice',prompt:'三维剪切满足 x′ = x + z、y′ = y、z′ = z。单位立方体的底面 z = 0 和顶面 z = 1 会怎样变化？',matrix:[['1','0','1'],['0','1','0'],['0','0','1']],options:['底面不动，顶面沿 x 正方向平移 1','底面和顶面都沿 x 正方向平移 1','顶面高度变为原来的 2 倍','底面不动，顶面沿 y 正方向平移 1'],correct:0,explanation:'沿 x 方向的移动量就是原来的 z。底面 z = 0 上所有点的移动量为 0；顶面 z = 1 上所有点沿 x 正方向移动 1。高度保持不变，立方体变得倾斜。该矩阵行列式为 1，体积保持不变。'},
+  {topic:'剪切',type:'judgment',prompt:'判断：二维标准剪切保持面积不变，因此每条边的长度和各个角的大小也都保持不变。',options:['正确','错误'],correct:1,explanation:'面积不变并不意味着长度和角度不变。例如剪切 x′ = x + y、y′ = y，会把 e₂ = (0, 1) 变成 (1, 1)，长度由 1 变为 √2；原来的直角也变为斜角。正方形变成平行四边形，但行列式仍为 1，面积保持不变。'},
+  {topic:'矩阵与基向量',type:'choice',prompt:'一个 2×2 线性变换矩阵 M 的第 2 列为 (2, 1)。它表示哪个几何含义？',options:['所有点变换后都在 (2, 1)','初始单位向量 e₁ 变换后为 (2, 1)','整个图形沿 x 平移 2、沿 y 平移 1','初始单位向量 e₂ 变换后为 (2, 1)'],correct:3,explanation:'矩阵第 j 列就是单位基向量 eⱼ 的变换结果。因为 e₂ = (0, 1)，计算 Me₂ 时，恰好取出 M 的第 2 列，所以 e₂ 变换后为 (2, 1)。矩阵的列描述基向量的去向，并非对所有点统一进行平移。'}
+];
+const practiceState={index:0,answers:Array(10).fill(null),simulationScroll:0};
+function renderPractice(){
+  const index=practiceState.index,q=practiceQuestions[index],selected=practiceState.answers[index],answered=selected!==null,correct=selected===q.correct;
+  $('practice-topic').textContent=q.topic;$('practice-kind').textContent=q.type==='judgment'?'判断题':'单项选择题';$('practice-question').textContent=(index+1)+'. '+q.prompt;
+  const matrix=$('practice-matrix');matrix.replaceChildren();matrix.hidden=!q.matrix;
+  if(q.matrix){const symbol=document.createElement('span');symbol.textContent='M =';const values=document.createElement('div');values.className='practice-matrix-values';values.style.gridTemplateColumns='repeat('+q.matrix.length+',auto)';values.setAttribute('role','img');values.setAttribute('aria-label','矩阵 M，'+q.matrix.map(function(row){return row.join('，');}).join('；'));q.matrix.flat().forEach(function(value){const cell=document.createElement('span');cell.textContent=value;values.append(cell);});matrix.append(symbol,values);}
+  const choices=$('practice-choices');choices.replaceChildren();
+  q.options.forEach(function(text,i){
+    const label=document.createElement('label');label.className='practice-option';
+    const input=document.createElement('input');input.type='radio';input.name='practice-answer-'+index;input.value=String(i);input.checked=selected===i;input.disabled=answered;input.addEventListener('change',function(){answerPractice(i);});
+    const letter=document.createElement('span');letter.className='practice-option-letter';letter.textContent=String.fromCharCode(65+i);
+    const copy=document.createElement('span');copy.className='practice-option-text';copy.textContent=text;label.append(input,letter,copy);
+    if(answered){label.classList.add('is-locked');if(i===q.correct||i===selected){label.classList.add(i===q.correct?'is-correct':'is-wrong');const mark=document.createElement('span');mark.className='practice-option-mark';mark.textContent=i===q.correct?'✓ 正确':'× 你的选择';label.append(mark);}}
+    choices.append(label);
+  });
+  $('practice-feedback').hidden=!answered;
+  $('practice-feedback').dataset.correct=String(correct);
+  $('practice-feedback-title').textContent=answered?(correct?'回答正确':'这题选错了，看看解析') : '';
+  $('practice-answer').textContent=answered?'正确答案：'+String.fromCharCode(65+q.correct)+' · '+q.options[q.correct]:'';
+  $('practice-explanation').textContent=answered?q.explanation:'';
+  $('practice-prev').disabled=index===0;$('practice-next').disabled=index===practiceQuestions.length-1;$('practice-step').textContent=(index+1)+' / '+practiceQuestions.length;
+  const completed=practiceState.answers.filter(function(a){return a!==null;}).length,score=practiceState.answers.filter(function(a,i){return a!==null&&a===practiceQuestions[i].correct;}).length;
+  $('practice-count').textContent='已完成 '+completed+' / 10';$('practice-score').textContent='答对 '+score+' / 10';$('practice-progress').value=completed;$('practice-reset').disabled=completed===0;
+  $('practice-completion').hidden=completed!==10;$('practice-completion').textContent=completed===10?'全部完成！10 题答对 '+score+' 题。可点击题号回顾解析，或重新练习。':'';
+  $('practice-numbers').replaceChildren();practiceQuestions.forEach(function(question,i){const button=document.createElement('button');button.type='button';button.className='question-number';button.textContent=String(i+1);const a=practiceState.answers[i],status=a===null?'unanswered':a===question.correct?'correct':'wrong';button.dataset.status=status;button.setAttribute('aria-label','第 '+(i+1)+' 题，'+(status==='unanswered'?'未作答':status==='correct'?'答对':'答错'));if(i===index)button.setAttribute('aria-current','step');button.addEventListener('click',function(){goPractice(i);});$('practice-numbers').append(button);});
+}
+function answerPractice(choice){
+  const q=practiceQuestions[practiceState.index];if(practiceState.answers[practiceState.index]!==null||!Number.isInteger(choice)||choice<0||choice>=q.options.length)return;
+  practiceState.answers[practiceState.index]=choice;renderPractice();$('practice-feedback').focus({preventScroll:true});$('practice-feedback').scrollIntoView({block:'nearest'});
+}
+function goPractice(index){if(index<0||index>=practiceQuestions.length)return;practiceState.index=index;renderPractice();$('practice-question').setAttribute('tabindex','-1');$('practice-question').focus({preventScroll:true});window.scrollTo(0,0);}
+function resetPractice(){practiceState.index=0;practiceState.answers=Array(practiceQuestions.length).fill(null);renderPractice();}
+function syncPracticePage(){
+  const practice=location.hash==='#practice',wasPractice=document.body.dataset.page==='practice';
+  if(practice&&!wasPractice){practiceState.simulationScroll=window.scrollY;setRunning(false);updateCurrentUI();clearTimeout(toastTimer);$('toast').classList.remove('show');}
+  $('simulation-page').hidden=practice;$('practice-page').hidden=!practice;document.body.dataset.page=practice?'practice':'simulation';document.documentElement.dataset.page=document.body.dataset.page;$('practice-open').textContent=practice?'返回演示':'练习题';$('practice-open').setAttribute('aria-pressed',String(practice));
+  document.title=practice?'知识点练习 · 线性代数几何实验室':'向量之间 · 线性代数几何实验室';
+  if(practice){renderPractice();window.scrollTo(0,0);$('practice-title').focus({preventScroll:true});}
+  else if(wasPractice){resize();window.scrollTo(0,practiceState.simulationScroll);$('practice-open').focus({preventScroll:true});}
+}
+function setupPractice(){
+  $('practice-open').addEventListener('click',function(){location.hash=location.hash==='#practice'?'simulation':'practice';});$('practice-return').addEventListener('click',function(){location.hash='simulation';});
+  $('practice-prev').addEventListener('click',function(){goPractice(practiceState.index-1);});$('practice-next').addEventListener('click',function(){goPractice(practiceState.index+1);});$('practice-reset').addEventListener('click',function(){resetPractice();$('practice-title').focus({preventScroll:true});window.scrollTo(0,0);});
+  window.addEventListener('hashchange',syncPracticePage);syncPracticePage();
+}
 function applyTypography(save=true){
   const font=typefaces.find(function(item){return item.id===typography.font;})||typefaces[0];typography.font=font.id;
   document.documentElement.style.setProperty('--sans',font.family);document.documentElement.style.setProperty('--text-scale',String(typography.scale));
@@ -377,7 +583,7 @@ function buildEditors(){
   const goal=multiply(state.matrix,unitVector(n));
   for(let i=0;i<n;i++){const label=document.createElement('label');label.className='vector-field';const text=document.createElement('span');text.textContent=['x','y','z'][i];const input=document.createElement('input');input.className='number-input';input.type='text';input.inputMode='decimal';input.autocomplete='off';input.maxLength=32;input.setAttribute('aria-label','变换后单位向量 e1 的 '+['x','y','z'][i]+' 目标坐标');input.value=String(goal[i]);input.addEventListener('input',markDirty);input.addEventListener('focus',function(){state.dataTarget='v:'+i;state.focusCell=null;syncModelSliders();updateInputMeaning();draw();});label.append(text,input);$('vector-grid').append(label);vectorInputs.push(input);}
   $('matrix-size').textContent=n+' × '+n;document.querySelectorAll('[data-dim]').forEach(function(b){b.setAttribute('aria-pressed',String(Number(b.dataset.dim)===n));});
-  $('space-symbol').textContent=n===2?'ℝ²':'ℝ³';$('space-name').textContent=n===2?'二维笛卡尔坐标系':'三维右手坐标系';$('stage-hint').textContent=n===2?'拖动目标端点设置变换后坐标 · 滚轮缩放':'拖动空白处旋转视角 · 滚轮缩放';$('hand-rule').hidden=n!==3;
+  $('space-symbol').textContent=n===2?'ℝ²':'ℝ³';$('space-name').textContent=n===2?'二维笛卡尔坐标系':'三维右手坐标系';updateInteractionHint();$('hand-rule').hidden=n!==3;
   canvas.setAttribute('aria-label',n===2?'从固定的单位矩阵 I 变为目标矩阵 M。拖动目标端点可设置单位向量 e1 变换后的坐标，初始单位向量保持不变。':'三维右手坐标系，x 叉乘 y 等于 z。固定起点为单位矩阵 I，滑块设置变换后的目标矩阵 M。拖动可旋转观察视角。');$('top-view').hidden=n!==3;
   $('row-operation').hidden=!state.rowMode;$('matrix-input-title').textContent='目标矩阵';
   $('identity-grid').style.gridTemplateColumns='repeat('+n+',1fr)';$('identity-grid').replaceChildren();identity(n).flat().forEach(function(x){const cell=document.createElement('span');cell.textContent=String(x);$('identity-grid').append(cell);});
@@ -789,7 +995,8 @@ function draw(){
   if(state.animation==='rotation'){let previous=state.vector;for(let k=1;k<=48;k++){const next=multiply(matrixAt(k/48),state.vector);line(previous,next,'#4F78BD44',1);previous=next;}}
   arrow(origin,current,colors.green,2.7,'M(t)e₁ '+tuple(current));pen.beginPath();pen.arc(view.x,view.y,3,0,Math.PI*2);pen.fillStyle='#6C7093';pen.fill();pen.restore();
 }
-function resize(){const rect=$('stage').getBoundingClientRect();state.width=rect.width;state.height=rect.height;state.ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(rect.width*state.ratio);canvas.height=Math.round(rect.height*state.ratio);draw();}
+function updateInteractionHint(){const touch=window.matchMedia('(pointer:coarse), (max-width:780px)').matches;$('stage-hint').textContent=touch?(state.dim===2?'拖动端点 · 按钮缩放':'单指拖动旋转 · 按钮缩放'):(state.dim===2?'拖动目标端点设置变换后坐标 · 滚轮缩放':'拖动空白处旋转视角 · 滚轮缩放');}
+function resize(){if($('simulation-page').hidden)return;const rect=$('stage').getBoundingClientRect();state.width=rect.width;state.height=rect.height;state.ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(rect.width*state.ratio);canvas.height=Math.round(rect.height*state.ratio);updateInteractionHint();draw();}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('show');toastTimer=setTimeout(function(){$('toast').classList.remove('show');},2400);}
 function frame(now){
   const dt=state.lastFrame?Math.min((now-state.lastFrame)/1000,.1):0;state.lastFrame=now;
@@ -871,9 +1078,9 @@ canvas.addEventListener('pointermove',function(event){
 });
 function endDrag(event){if(!drag||drag.id!==event.pointerId)return;const wasVector=drag.kind==='target-vector';drag=null;canvas.style.cursor=state.dim===3?'grab':'default';if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);if(wasVector)finishModelSlider();}
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-document.addEventListener('keydown',function(event){if(event.code==='Space'&&!$('typography-dialog').open&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','SELECT','BUTTON','TEXTAREA','SUMMARY'].includes(document.activeElement.tagName)){event.preventDefault();$('play').click();}});
+document.addEventListener('keydown',function(event){if(event.code==='Space'&&!$('simulation-page').hidden&&!$('typography-dialog').open&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','SELECT','BUTTON','TEXTAREA','SUMMARY'].includes(document.activeElement.tagName)){event.preventDefault();$('play').click();}});
 $('math-details').addEventListener('toggle',updateCurrentUI);
-setupLearningLayout();setupTypography();buildEditors();applyMatrix(false);new ResizeObserver(resize).observe($('stage'));resize();requestAnimationFrame(frame);
+setupLearningLayout();setupTypography();buildEditors();applyMatrix(false);new ResizeObserver(resize).observe($('stage'));resize();setupPractice();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
