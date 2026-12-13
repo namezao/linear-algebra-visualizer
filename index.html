@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f7fa">
 <meta name="description" content="从单位矩阵出发，在二维与三维坐标系中交互学习旋转、行倍乘缩放与剪切。无需安装，离线可用。">
-<title>旋转缩放剪切变换</title>
+<title>线性变换的几何意义</title>
 <style>
 :root{--text-scale:1.2;--bg:#f5f7fa;--ink:#182a35;--muted:#7b8794;--line:#e7ecf0;--green:#087f72;--mono:Consolas,"Cascadia Code",monospace;--sans:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -49,7 +49,7 @@ input[type="range"]{appearance:none;-webkit-appearance:none;height:4px;backgroun
 .vector-field{display:flex;align-items:center;border:1px solid #e1e7ed;border-radius:6px;background:#f8fafc;overflow:hidden}.vector-field span{font:italic calc(12px * var(--text-scale,1.2)) Georgia,serif;color:#98a7ae;padding-left:10px}.vector-field input{border:0;background:transparent;height:34px}.vector-field:focus-within{border-color:#74b2a5}
 .error-message{margin:0 0 8px;font-size:calc(10px * var(--text-scale,1.2));color:#bf5151}.error-message:empty{display:none}
 .row-operation{padding:12px;background:#eef7f3;border:1px solid #dcece5;border-radius:9px;margin-bottom:14px}.row-operation-title{font-size:calc(11px * var(--text-scale,1.2));font-weight:700;color:#377565;margin-bottom:9px}.row-operation-fields{display:grid;grid-template-columns:1fr 78px;gap:9px}.row-operation-fields label{font-size:calc(10px * var(--text-scale,1.2));color:#688779}.row-operation-fields select,.row-operation-fields input{margin-top:4px;height:33px;width:100%;border:1px solid #cbded5;border-radius:6px;background:white;color:#38594c;font-size:calc(11px * var(--text-scale,1.2));padding:4px 6px}.row-operation-fields input{text-align:center;font-family:var(--mono)}.row-operation-fields input[aria-invalid="true"]{border-color:#d96767;background:#fff4f4}.row-shortcuts{display:flex;gap:6px;align-items:center;font-size:calc(9px * var(--text-scale,1.2));color:#8ba396;margin-top:8px}.row-shortcuts button{padding:2px 7px;border:1px solid #d5e6de;background:#ffffffbc;border-radius:5px;font:calc(10px * var(--text-scale,1.2)) var(--mono);color:#4c7b68}.row-operation-hint{font-size:calc(10px * var(--text-scale,1.2));line-height:1.8;margin:8px 0 0;color:#658a78}.number-input.row-selected{background:#e9f5ef;border-color:#6bae97;color:#28694f}.number-input.column-selected{box-shadow:inset 0 -3px #d5a95d;background:#fffaf0}.matrix-meaning{font-size:calc(10px * var(--text-scale,1.2));color:#80959a;line-height:1.8;margin-top:10px}.matrix-meaning strong{color:#457d6c;font-weight:600}
-.factor-drag{margin:11px 0 3px;padding:9px 0;border-top:1px solid #d9e9df;border-bottom:1px solid #d9e9df}.factor-drag-head{display:flex;justify-content:space-between;gap:10px;font-size:calc(10px * var(--text-scale,1.2));color:#567f6a}.factor-drag output{font:600 calc(12px * var(--text-scale,1.2)) var(--mono);color:#226b50}.factor-drag input[type="range"]{display:block;width:100%;margin:13px 0 9px}.factor-drag-scale{display:flex;justify-content:space-between;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#94a99d}.factor-drag-note{font-size:calc(9px * var(--text-scale,1.2));color:#89a092;margin-top:6px}
+.factor-drag{margin:11px 0 3px;padding:9px 0;border-top:1px solid #d9e9df;border-bottom:1px solid #d9e9df}.factor-drag-head{display:flex;justify-content:space-between;gap:10px;font-size:calc(10px * var(--text-scale,1.2));color:#567f6a}.factor-drag output{font:600 calc(12px * var(--text-scale,1.2)) var(--mono);color:#226b50}.factor-drag input[type="range"]{display:block;width:100%;margin:13px 0 9px}.factor-drag-scale{display:flex;justify-content:space-between;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#94a99d}.factor-zero{border:0;border-radius:4px;background:transparent;color:inherit;padding:0 6px;font:inherit;line-height:1.4}.factor-zero:hover{color:#262277;background:#ECEBFA}.factor-drag-note{font-size:calc(9px * var(--text-scale,1.2));color:#89a092;margin-top:6px}
 .slider-input-notice{padding:9px 11px;background:#f0f8f3;border:1px solid #dcece2;border-radius:7px;font-size:calc(10px * var(--text-scale,1.2));color:#638674;line-height:1.8}.slider-input-notice strong{display:block;color:#35775c;font-size:calc(11px * var(--text-scale,1.2));font-weight:650}.matrix-display-grid{display:grid;gap:6px}.matrix-display-cell{height:35px;min-width:40px;border:1px solid #e3ebe6;border-radius:5px;background:#f8fbf9;color:#557263;font:calc(13px * var(--text-scale,1.2)) var(--mono);padding:4px 6px}.matrix-display-cell.operation-row{background:#e7f5ec;border-color:#99cbb0;color:#2b7650}.matrix-display-cell.selected-cell{box-shadow:inset 0 0 0 1px #589c7c;border-color:#589c7c}.matrix-row-tabs{display:flex;gap:5px;margin:13px 0 9px}.matrix-row-tabs button{flex:1;padding:5px 4px;border:1px solid #e0e9e4;background:#f7faf8;border-radius:5px;font-size:calc(10px * var(--text-scale,1.2));color:#8a9d91}.matrix-row-tabs button[aria-pressed="true"]{background:#eaf5ee;border-color:#8dbca1;color:#377653;font-weight:650}.numeric-slider-group{display:flex;flex-direction:column;gap:8px}.numeric-slider-row{border:1px solid #e3ece6;border-radius:7px;padding:8px 10px;background:#fbfdfb}.numeric-slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:calc(10px * var(--text-scale,1.2));color:#7b9284}.numeric-slider-head label{cursor:pointer;font-family:var(--mono)}.numeric-slider-head output{font:calc(12px * var(--text-scale,1.2)) var(--mono);font-weight:600;color:#397553}.numeric-slider-row input[type="range"]{display:block;width:100%;margin:10px 0 5px;height:5px}.numeric-slider-row.slider-focused{border-color:#84b89a;background:#f0f8f3}.precision-input{margin-top:10px;border:1px solid #e6ece8;border-radius:7px;background:#fcfdfc;padding:0 9px}.precision-input summary{font-size:calc(10px * var(--text-scale,1.2));color:#8c9d92;padding:8px 0;cursor:pointer}.precision-input[open]{padding-bottom:10px}.precision-input .matrix-editor-row{margin-top:5px}.precision-input .row-operation-fields{grid-template-columns:1fr}.precision-input .small-note{font-size:calc(9px * var(--text-scale,1.2))}.vector-slider-group{gap:8px}.control-panel .vector-precision-note{font-size:calc(9px * var(--text-scale,1.2));color:#91a098;margin-top:7px;line-height:1.8}
 .numeric-slider-scale{display:flex;justify-content:space-between;gap:6px;font:calc(9px * var(--text-scale,1.2)) var(--mono);color:#99aaa0;margin-top:5px}.numeric-slider-scale span:first-child{color:#b6897d}.numeric-slider-scale span:last-child{color:#719b84}.numeric-slider-row input[type="range"],.factor-drag input[type="range"]{background:linear-gradient(to right,#ecd6cf 0%,#ecd6cf 49.5%,#9eafa5 49.5%,#9eafa5 50.5%,#c5e3d1 50.5%,#c5e3d1 100%)}.numeric-slider-head output[data-sign="negative"],.factor-drag output[data-sign="negative"]{color:#a76d5d}
 .fixed-origin{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2eae5;border-radius:8px;padding:10px 11px;background:#fafcfb}.fixed-origin-copy{font-size:calc(10px * var(--text-scale,1.2));color:#8b9b90;line-height:1.9}.fixed-origin-copy strong{display:block;color:#527965;font-size:calc(11px * var(--text-scale,1.2))}.identity-grid{display:grid;gap:3px 12px;border-left:1px solid #b1c3b6;border-right:1px solid #b1c3b6;padding:4px 8px;flex-shrink:0;font:calc(11px * var(--text-scale,1.2)) var(--mono);color:#799184;text-align:center}
@@ -297,14 +297,14 @@ html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .h
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
-  <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M5 19V7l8-4 8 4v12l-8 4-8-4Z" stroke="currentColor" stroke-width="1.3"/><path d="m5 7 8 4 8-4M13 11v12M5 19l8-4 8 4" stroke="currentColor" stroke-width="1.3"/><path d="M13 3v12" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/></svg></div><div><div class="brand-name">旋转缩放剪切变换</div><div class="brand-en">旋转 · 缩放 · 剪切</div></div></div>
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M5 19V7l8-4 8 4v12l-8 4-8-4Z" stroke="currentColor" stroke-width="1.3"/><path d="m5 7 8 4 8-4M13 11v12M5 19l8-4 8 4" stroke="currentColor" stroke-width="1.3"/><path d="M13 3v12" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 2"/></svg></div><div><div class="brand-name">线性变换的几何意义</div><div class="brand-en">旋转 · 缩放 · 剪切</div></div></div>
   <div class="header-right"><span class="header-note">从一个矩阵，看见空间如何改变</span><button class="type-open" id="typography-open" aria-haspopup="dialog" aria-controls="typography-dialog">字体与字号</button></div>
 </div></header>
 <main id="simulation-page">
 <section class="intro" aria-label="实验室简介"><div><div class="eyebrow">EXPLORE THE GEOMETRY OF MATRICES</div><h1>让抽象的变换，<span>变得清晰可见。</span></h1><p>从固定单位矩阵出发，拖动设置变换后的目标数据，观察空间如何变化。</p></div><div class="intro-formula" aria-hidden="true"><span class="equation">I → M(t) → M</span><span class="caption">不止是数字运算<br>也是空间的重新塑造</span></div></section>
 <div class="learning-navigation"><nav class="lesson-grid" aria-label="选择知识点">
   <button class="lesson" data-lesson="rotation" aria-pressed="true"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M22.8 10a9 9 0 1 0 1 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M23 4v6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10v5l4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><span class="lesson-title">旋转<span class="lesson-en">ROTATION</span></span><span class="lesson-description">改变方向，保持长度</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
-  <button class="lesson" data-lesson="scale" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="15" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M5 11V5h20v20h-6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><path d="m13 17 9-9m-5 0h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">缩放<span class="lesson-en">ROW SCALING</span></span><span class="lesson-description">选择一行，乘以非零数 k</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
+  <button class="lesson" data-lesson="scale" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="15" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M5 11V5h20v20h-6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><path d="m13 17 9-9m-5 0h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">缩放<span class="lesson-en">ROW SCALING</span></span><span class="lesson-description">正负缩放，零值降维</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
   <button class="lesson" data-lesson="shear" aria-pressed="false"><span class="lesson-icon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 24V8h15v16H5Z" stroke="currentColor" stroke-opacity=".4" stroke-width="1.3" stroke-dasharray="3 3"/><path d="m5 24 7-16h14l-7 16H5Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 4h11m-3-2 3 2-3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="lesson-title">剪切<span class="lesson-en">SHEAR</span></span><span class="lesson-description">让形状倾斜，保持面积或体积</span></span><span class="lesson-check" aria-hidden="true">✓</span></button>
 </nav><button class="practice-toggle practice-entry" id="practice-open" type="button" aria-controls="practice-page"><span>知识自测 →</span><small>10 题</small></button></div>
 <section class="workspace" aria-label="矩阵变换交互实验">
@@ -323,11 +323,11 @@ html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .h
   </div>
   <aside class="learning-column" id="learning-column" aria-label="底部矩阵推导与几何说明"></aside>
   <form class="control-panel" id="controls" novalidate>
-    <div class="slider-input-notice"><strong>滑块设置变换后的目标数据</strong>初始矩阵固定为 I。向左为负、向右为正；拖动直接更新目标矩阵 M，行倍乘 k 跳过 0。</div>
+    <div class="slider-input-notice"><strong>滑块设置变换后的目标数据</strong>初始矩阵固定为 I。向左为负、向右为正；拖动直接更新目标矩阵 M，k = 0 时显示降维。</div>
     <div class="fixed-origin"><div class="fixed-origin-copy"><strong>固定起点 I · 单位长度</strong></div><div class="identity-grid" id="identity-grid" aria-label="不可编辑的初始单位矩阵"></div></div>
     <section id="matrix-editor-section"><div class="control-title"><span class="step-number">01</span><span id="matrix-input-title">目标矩阵</span> <i>M</i><span class="small-note" id="matrix-size">2 × 2</span></div><select class="preset-select" id="preset" aria-label="选择该知识点的目标矩阵示例"></select>
       <div class="rotation-controls" id="rotation-controls" hidden><div id="rotation-axis-control"><div class="rotation-axis-label">旋转轴</div><div class="rotation-axis-buttons" role="group" aria-label="选择三维旋转轴"><button type="button" data-rotation-axis="x" aria-pressed="false">绕 x 轴</button><button type="button" data-rotation-axis="y" aria-pressed="false">绕 y 轴</button><button type="button" data-rotation-axis="z" aria-pressed="true">绕 z 轴</button></div></div><div class="rotation-angle-head"><label for="rotation-degrees">旋转角度 θ</label><output id="rotation-degrees-value" for="rotation-degrees">+90°</output></div><input id="rotation-degrees" type="range" min="-360" max="360" step="1" value="90" aria-label="设置旋转角度，负360度至正360度"><div class="rotation-angle-scale"><span>−360°</span><span>−180°</span><span>0°</span><span>180°</span><span>360°</span></div><div class="rotation-angle-note" id="rotation-direction-note">正角逆时针，负角顺时针</div></div>
-      <div class="row-operation" id="row-operation" hidden><div class="row-operation-title">行倍乘：Rᵢ ← kRᵢ，k ≠ 0</div><div class="row-operation-fields" style="grid-template-columns:1fr"><label>选择要乘的行<select id="row-index" aria-label="选择行倍乘的行"></select></label></div><div class="factor-drag"><div class="factor-drag-head"><span>拖动改变倍乘系数</span><output id="row-factor-output">k = 2</output></div><input id="row-factor-range" type="range" min="-4" max="4" step=".05" value="2" aria-label="拖动修改行倍乘系数 k，自动跳过零"><div class="factor-drag-scale"><span id="row-factor-min">−4</span><span>k ≠ 0</span><span id="row-factor-max">4</span></div><div class="factor-drag-note">拖动即刻更新目标，松开后保持静止。</div></div><details class="precision-input" id="factor-precise"><summary>精确输入 k / 常用数值</summary><div class="row-operation-fields"><label>常用值<select id="row-factor-choice" aria-label="选择非零倍数 k"><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="-1/2">−1/2</option><option value="-1">−1</option><option value="-2">−2</option><option value="-3">−3</option><option value="custom">自定义</option></select></label><label id="row-custom-factor" hidden>自定义非零数 k（支持分数）<input id="row-factor" type="text" inputmode="decimal" value="2" autocomplete="off" aria-label="行倍乘的自定义非零倍数"></label></div><div class="row-shortcuts"><span>试一试</span><button type="button" data-factor="2">×2</button><button type="button" data-factor="1/2">×1/2</button><button type="button" data-factor="-1">×(−1)</button></div></details><p class="row-operation-hint" id="row-operation-hint">整行的每一个元素都乘 k，其余行保持不变。</p></div>
+      <div class="row-operation" id="row-operation" hidden><div class="row-operation-title">行缩放：Rᵢ ← kRᵢ，k 可为 0</div><div class="row-operation-fields" style="grid-template-columns:1fr"><label>选择要乘的行<select id="row-index" aria-label="选择行倍乘的行"></select></label></div><div class="factor-drag"><div class="factor-drag-head"><span>拖动改变倍乘系数</span><output id="row-factor-output">k = 2</output></div><input id="row-factor-range" type="range" min="-4" max="4" step=".05" value="2" aria-label="拖动设置缩放系数 k，支持零和正负数"><div class="factor-drag-scale"><span id="row-factor-min">−4</span><button type="button" class="factor-zero" data-factor="0" aria-label="将所选方向的缩放系数设为零，观察降维">0（降维）</button><span id="row-factor-max">4</span></div><div class="factor-drag-note">拖动即刻更新目标，松开后保持静止。</div></div><details class="precision-input" id="factor-precise"><summary>精确输入 k / 常用数值</summary><div class="row-operation-fields"><label>常用值<select id="row-factor-choice" aria-label="选择缩放倍数 k"><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="-1/2">−1/2</option><option value="-1">−1</option><option value="-2">−2</option><option value="-3">−3</option><option value="custom">自定义</option></select></label><label id="row-custom-factor" hidden>自定义倍数 k（支持 0 和分数）<input id="row-factor" type="text" inputmode="decimal" value="2" autocomplete="off" aria-label="自定义缩放倍数"></label></div><div class="row-shortcuts"><span>试一试</span><button type="button" data-factor="2">×2</button><button type="button" data-factor="1/2">×1/2</button><button type="button" data-factor="-1">×(−1)</button></div></details><p class="row-operation-hint" id="row-operation-hint">整行的每一个元素都乘 k，其余行保持不变。</p></div>
       <div class="matrix-editor-row"><span class="math-symbol">M =</span><div class="matrix-brackets"><div class="matrix-display-grid" id="matrix-display-grid" aria-label="变换后目标矩阵，点击元素可选中对应滑块"></div></div></div><div class="matrix-row-tabs" id="matrix-row-tabs" role="group" aria-label="选择要拖动编辑的目标矩阵行"></div><div class="numeric-slider-group" id="matrix-slider-groups"></div><details class="precision-input" id="matrix-precise"><summary>精确输入目标矩阵（小数 / 分数）</summary><div class="matrix-editor-row"><span class="math-symbol">M =</span><div class="matrix-brackets"><div class="matrix-grid" id="matrix-grid"></div></div></div><div class="input-footnote">这里设置变换后的结果，初始矩阵 I 始终不变。</div></details><div class="matrix-meaning" id="matrix-meaning">每一列是一个单位基向量变换后的目标坐标。</div></section>
     <div class="divider"></div>
     <section><div class="control-title"><span class="step-number">02</span>变换后坐标 <i>Me₁</i><span class="small-note">同步第 1 列</span></div><div class="numeric-slider-group vector-slider-group" id="vector-slider-group"></div><details class="precision-input" id="vector-precise"><summary>精确输入变换后的坐标</summary><div class="vector-grid" id="vector-grid"></div></details><div class="vector-precision-note">初始 e₁ 固定为单位向量。拖动这里设置 e₁ 的目标坐标，并同步修改目标矩阵 M 的第 1 列。</div></section>
@@ -344,7 +344,7 @@ html[data-page="practice"]{scroll-padding-top:12px}body[data-page="practice"] .h
   <article class="insight-card"><div class="insight-heading"><span class="insight-icon">i</span><span id="insight-title-3">试着观察</span></div><p id="insight-3"></p></article>
 </section>
 <details class="explanation" id="math-details"><summary>展开计算过程与动画说明</summary><div class="explanation-body"><div id="calculation"></div><div class="current-matrix" id="current-matrix"></div><div id="animation-note"></div><div>数值秩使用相对容差 10⁻⁹（以 1 为最小尺度）。参考模型为边长 1 的单位正方形／单位立方体；目标矩阵 M 的面积／体积缩放倍数为 |det(M)|；起点始终为固定单位矩阵 I。</div></div></details>
-<footer class="footer"><span class="footer-left"><i class="status-dot"></i>纯本地运行 · 无需安装或联网 · 支持键盘 Tab 操作</span><span>旋转缩放剪切变换 / 旋转 · 缩放 · 剪切</span></footer>
+<footer class="footer"><span class="footer-left"><i class="status-dot"></i>纯本地运行 · 无需安装或联网 · 支持键盘 Tab 操作</span><span>线性变换的几何意义 / 旋转 · 缩放 · 剪切</span></footer>
 </main>
 <main id="practice-page" class="practice-page" aria-labelledby="practice-title" hidden>
   <div class="practice-intro"><div><h1 id="practice-title" tabindex="-1">知识自测</h1><p>旋转 · 缩放 · 剪切　共 10 题，选择后即看答案与解析。</p></div><button id="practice-return" class="practice-return" type="button">← 返回演示</button></div>
@@ -387,7 +387,7 @@ const practiceQuestions=[
   {topic:'旋转',type:'judgment',prompt:'判断：纯旋转变换保持向量的长度和向量之间的夹角不变。',options:['正确','错误'],correct:0,explanation:'这句话描述了纯旋转的基本性质。旋转矩阵的列向量相互正交且长度为 1，因而保持向量长度和向量间的夹角。注意，处于旋转轴上的向量，或旋转整圈时，向量方向也可能保持不变。'},
   {topic:'缩放',type:'choice',prompt:'从二维单位矩阵 I 出发，将第 2 行乘以 1/2。点 (2, 4) 经过该变换后，坐标是多少？',matrix:[['1','0'],['0','1/2']],options:['(1, 2)','(2, 8)','(1, 4)','(2, 2)'],correct:3,explanation:'第 2 行决定输出的 y 坐标。将单位矩阵第 2 行乘以 1/2，得到 x′ = x、y′ = y/2。代入 (2, 4)，结果为 (2, 2)，即只沿 y 方向压缩为原来的一半。'},
   {topic:'缩放',type:'judgment',prompt:'判断：从单位矩阵出发，将第 1 行乘以 −2，会使 x 坐标反向，并使其绝对值变为原来的 2 倍；其余坐标不变。',options:['正确','错误'],correct:0,explanation:'对应的坐标关系是 x′ = −2x，其余坐标保持不变。负号让 x 方向反向，绝对值 2 表示该方向的长度放大为 2 倍。原来在 x = 0 上的点仍在 x = 0 上。'},
-  {topic:'缩放与降维',type:'judgment',prompt:'判断：从三维单位矩阵出发，将第 3 行乘以 0，仍是可逆的行倍乘变换，而且立方体体积不变。',options:['正确','错误'],correct:1,explanation:'行倍乘作为可逆初等行变换，要求倍数 k ≠ 0。若第 3 行变为零行，所有点的 z′ 都为 0，单位立方体被压到 xy 平面；此时矩阵秩为 2、行列式为 0，体积变为 0，变换不可逆。网页的行倍乘滑条会跳过 0。'},
+  {topic:'缩放与降维',type:'judgment',prompt:'判断：从三维单位矩阵出发，将第 3 行乘以 0，仍是可逆的行倍乘变换，而且立方体体积不变。',options:['正确','错误'],correct:1,explanation:'行倍乘作为可逆初等行变换，要求倍数 k ≠ 0。若第 3 行变为零行，所有点的 z′ 都为 0，单位立方体被压到 xy 平面；此时矩阵秩为 2、行列式为 0，体积变为 0，变换不可逆。网页缩放滑条允许 k = 0 来观察降维；它不属于可逆初等行变换。'},
   {topic:'剪切',type:'choice',prompt:'二维剪切矩阵如下。点 (1, 2) 变换后的坐标是多少？',matrix:[['1','2'],['0','1']],options:['(3, 2)','(1, 4)','(5, 2)','(2, 5)'],correct:2,explanation:'矩阵对应 x′ = x + 2y、y′ = y。将 (1, 2) 代入，得到 x′ = 1 + 2 × 2 = 5、y′ = 2。点的高度不变，沿 x 方向移动 2y = 4，因而结果是 (5, 2)。'},
   {topic:'剪切',type:'choice',prompt:'三维剪切满足 x′ = x + z、y′ = y、z′ = z。单位立方体的底面 z = 0 和顶面 z = 1 会怎样变化？',matrix:[['1','0','1'],['0','1','0'],['0','0','1']],options:['底面不动，顶面沿 x 正方向平移 1','底面和顶面都沿 x 正方向平移 1','顶面高度变为原来的 2 倍','底面不动，顶面沿 y 正方向平移 1'],correct:0,explanation:'沿 x 方向的移动量就是原来的 z。底面 z = 0 上所有点的移动量为 0；顶面 z = 1 上所有点沿 x 正方向移动 1。高度保持不变，立方体变得倾斜。该矩阵行列式为 1，体积保持不变。'},
   {topic:'剪切',type:'judgment',prompt:'判断：二维标准剪切保持面积不变，因此每条边的长度和各个角的大小也都保持不变。',options:['正确','错误'],correct:1,explanation:'面积不变并不意味着长度和角度不变。例如剪切 x′ = x + y、y′ = y，会把 e₂ = (0, 1) 变成 (1, 1)，长度由 1 变为 √2；原来的直角也变为斜角。正方形变成平行四边形，但行列式仍为 1，面积保持不变。'},
@@ -429,7 +429,7 @@ function syncPracticePage(){
   const practice=location.hash==='#practice',wasPractice=document.body.dataset.page==='practice';
   if(practice&&!wasPractice){practiceState.simulationScroll=window.scrollY;setRunning(false);updateCurrentUI();clearTimeout(toastTimer);$('toast').classList.remove('show');}
   $('simulation-page').hidden=practice;$('practice-page').hidden=!practice;document.body.dataset.page=practice?'practice':'simulation';document.documentElement.dataset.page=document.body.dataset.page;
-  document.title=practice?'知识自测 · 旋转缩放剪切变换':'旋转缩放剪切变换';
+  document.title=practice?'知识自测 · 线性变换的几何意义':'线性变换的几何意义';
   if(practice){renderPractice();window.scrollTo(0,0);$('practice-title').focus({preventScroll:true});}
   else if(wasPractice){resize();window.scrollTo(0,practiceState.simulationScroll);$('practice-open').focus({preventScroll:true});}
 }
@@ -521,7 +521,7 @@ function setupLearningLayout(){
   const fractions=document.createElement('div');fractions.className='fraction-presets';fractions.id='fraction-presets';fractions.setAttribute('role','group');fractions.setAttribute('aria-label','常用分数倍数，± 切换正负');
   ['1/4','1/3','1/2','2/3','3/4','3/2'].forEach(function(value){const button=document.createElement('button');button.type='button';button.dataset.factor=value;button.dataset.fraction='true';button.textContent=value;button.title='设为 '+value+' 倍，保留当前正负方向';button.setAttribute('aria-label',button.title);fractions.append(button);});
   const sign=document.createElement('button');sign.type='button';sign.dataset.factorSign='true';sign.textContent='±';sign.title='切换当前倍数的正负';sign.setAttribute('aria-label',sign.title);fractions.append(sign);$('row-operation').querySelector('.factor-drag').append(fractions);
-  const fractionChoices=['1/4','1/3','1/2','2/3','3/4','3/2','1','2','3','4','-1/4','-1/3','-1/2','-2/3','-3/4','-3/2','-1','-2','-3','-4'];$('row-factor-choice').replaceChildren();fractionChoices.forEach(function(value){const option=document.createElement('option');option.value=value;option.textContent=value.replace('-','−');$('row-factor-choice').append(option);});const customFactor=document.createElement('option');customFactor.value='custom';customFactor.textContent='自定义';$('row-factor-choice').append(customFactor);
+  const fractionChoices=['0','1/4','1/3','1/2','2/3','3/4','3/2','1','2','3','4','-1/4','-1/3','-1/2','-2/3','-3/4','-3/2','-1','-2','-3','-4'];$('row-factor-choice').replaceChildren();fractionChoices.forEach(function(value){const option=document.createElement('option');option.value=value;option.textContent=value.replace('-','−');$('row-factor-choice').append(option);});const customFactor=document.createElement('option');customFactor.value='custom';customFactor.textContent='自定义';$('row-factor-choice').append(customFactor);
   const rows=document.createElement('details');rows.className='compact-editor';rows.id='row-editor';
   const rowsSummary=document.createElement('summary');rowsSummary.textContent='逐行调节';
   const rowsBody=document.createElement('div');rowsBody.className='compact-editor-body';rowsBody.append($('matrix-row-tabs'),$('matrix-slider-groups'));rows.append(rowsSummary,rowsBody);matrixSection.insertBefore(rows,$('matrix-precise'));
@@ -532,7 +532,7 @@ function setupLearningLayout(){
   const coordinateBody=document.createElement('div');coordinateBody.className='compact-editor-body';coordinateBody.append($('vector-slider-group'),$('vector-precise'));coordinates.append(coordinateSummary,coordinateBody);coordinateSection.replaceWith(coordinates);
   const explanations=$('math-details').querySelector('.explanation-body');explanations.append($('matrix-meaning'),$('row-operation-hint'),document.querySelector('.slider-input-notice'));
   $('matrix-precise').querySelector('summary').textContent='精确输入矩阵';$('vector-precise').querySelector('summary').textContent='精确输入坐标';$('factor-precise').querySelector('summary').textContent='精确输入 k';
-  document.querySelector('.row-operation-title').textContent='Rᵢ ← kRᵢ · k ≠ 0';document.querySelector('.row-operation-fields label').firstChild.nodeValue='选行 · Rᵢ ← kRᵢ';document.querySelector('.factor-drag-head span').textContent='倍数 k';
+  document.querySelector('.row-operation-title').textContent='Rᵢ ← kRᵢ · k 可为 0';document.querySelector('.row-operation-fields label').firstChild.nodeValue='选行 · Rᵢ ← kRᵢ';document.querySelector('.factor-drag-head span').textContent='倍数 k';
   bottom.append(document.querySelector('.live-bar'));
 }
 function multiply(A,v){return A.map(function(row){return row.reduce(function(sum,x,j){return sum+x*v[j];},0);});}
@@ -561,7 +561,7 @@ function close(a,b,tol=1e-7){return Math.abs(a-b)<tol;}
 function isRotation(A){const n=A.length;if(!close(det(A),1))return false;for(let i=0;i<n;i++)for(let j=0;j<n;j++){let dot=0;for(let k=0;k<n;k++)dot+=A[k][i]*A[k][j];if(!close(dot,i===j?1:0))return false;}return true;}
 function isScale(A){return A.every(function(row,i){return row.every(function(x,j){return i===j||close(x,0);});});}
 function isShear(A){let nonzero=0;for(let i=0;i<A.length;i++)for(let j=0;j<A.length;j++){if(i===j&&!close(A[i][j],1))return false;if(i!==j&&!close(A[i][j],0))nonzero++;}return nonzero===1;}
-function classify(A,preferred){if(rank(A)<A.length)return 'custom';const matches={rotation:isRotation(A),scale:isScale(A),shear:isShear(A)};if(preferred&&matches[preferred])return preferred;if(matches.rotation)return 'rotation';if(matches.scale)return 'scale';if(matches.shear)return 'shear';return 'custom';}
+function classify(A,preferred){const matches={rotation:isRotation(A),scale:isScale(A),shear:isShear(A)};if(preferred==='scale'&&matches.scale)return 'scale';if(rank(A)<A.length)return 'custom';if(preferred&&matches[preferred])return preferred;if(matches.rotation)return 'rotation';if(matches.scale)return 'scale';if(matches.shear)return 'shear';return 'custom';}
 function fmt(x,digits=3){if(x===0)return '0';if(Math.abs(x)>=10000||Math.abs(x)<Math.pow(10,-digits))return x.toExponential(2);return String(Number(x.toFixed(digits)));}
 function tuple(v){return '('+v.map(function(x){return fmt(x);}).join(', ')+')';}
 function parseNumber(text){
@@ -604,7 +604,7 @@ function draftData(){
   const values=matrixInputs.concat(vectorInputs).map(function(input){return parseNumber(input.value);});if(values.some(function(x){return x===null;}))return null;
   const A=[];for(let i=0;i<state.dim;i++)A.push(values.slice(i*state.dim,(i+1)*state.dim));
   const v=unitVector(state.dim),row=Number($('row-index').value),k=parseNumber($('row-factor').value);
-  if(state.rowMode&&(k===null||k===0||row<0||row>=state.dim))return null;
+  if(state.rowMode&&(k===null||row<0||row>=state.dim))return null;
   return {base:identity(state.dim),matrix:A,vector:v,row:row,k:k};
 }
 function synchronizeTargetInput(input){
@@ -614,33 +614,32 @@ function synchronizeTargetInput(input){
   if(v>=0)matrixInputs[v*state.dim].value=input.value;
   if(input=== $('row-factor')||input=== $('row-factor-choice')||(input&&input.dataset&&input.dataset.factor)){
     const row=Number($('row-index').value),k=parseNumber($('row-factor').value);
-    if(state.rowMode&&k!==null&&k!==0&&row>=0&&row<state.dim){matrixInputs[row*state.dim+row].value=String(k);if(row===0)vectorInputs[0].value=String(k);}
+    if(state.rowMode&&k!==null&&row>=0&&row<state.dim){matrixInputs[row*state.dim+row].value=String(k);if(row===0)vectorInputs[0].value=String(k);}
   }else if(state.rowMode&&m>=0){
     const row=Number($('row-index').value),k=parseNumber(matrixInputs[row*state.dim+row].value);
-    if(k!==null&&k!==0)$('row-factor').value=String(k);
+    if(k!==null)$('row-factor').value=String(k);
   }
 }
 function markDirty(){
   synchronizeTargetInput(this);
   state.dirty=true;setRunning(false);$('input-status').textContent='精确输入待应用';$('apply').hidden=false;$('apply-label').textContent='应用精确输入';$('error').textContent='';if(this&&this.removeAttribute)this.removeAttribute('aria-invalid');
   state.pending=draftData();
-  if(state.rowMode&&parseNumber($('row-factor').value)===0){$('error').textContent='行倍乘必须选择非零 k。k = 0 会消去一整行，不属于可逆的初等行变换。';$('row-factor').setAttribute('aria-invalid','true');}
   updateInputMeaning();renderProcess();updatePreviewStats();syncModelSliders();draw();
 }
 function readInputs(){
   let valid=true;const values=matrixInputs.concat(vectorInputs).map(function(input){const x=parseNumber(input.value);input.setAttribute('aria-invalid',String(x===null));if(x===null)valid=false;return x;});
   if(!valid){$('error').textContent='请填写有效数字或分数；分母不能为 0，数值绝对值不超过 10⁶。';const first=matrixInputs.concat(vectorInputs).find(function(el){return el.getAttribute('aria-invalid')==='true';});if(first){for(let parent=first.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}first.focus();}return false;}
   const k=parseNumber($('row-factor').value);
-  if(state.rowMode&&(k===null||k===0)){$('error').textContent=k===0?'行倍乘要求 k ≠ 0，请选择或输入非零数。':'请输入有效的非零倍数 k，可使用小数或分数。';$('factor-precise').open=true;$('row-custom-factor').hidden=false;$('row-factor-choice').value='custom';$('row-factor').setAttribute('aria-invalid','true');$('row-factor').focus();return false;}
+  if(state.rowMode&&(k===null)){$('error').textContent='请输入有效的缩放倍数 k，可使用 0、小数或分数。';$('factor-precise').open=true;$('row-custom-factor').hidden=false;$('row-factor-choice').value='custom';$('row-factor').setAttribute('aria-invalid','true');$('row-factor').focus();return false;}
   const A=[];for(let i=0;i<state.dim;i++)A.push(values.slice(i*state.dim,(i+1)*state.dim));
   state.vector=unitVector(state.dim);state.rowBase=identity(state.dim);state.matrix=A;
-  if(state.rowMode){state.rowIndex=Number($('row-index').value);if(A[state.rowIndex][state.rowIndex]!==0)state.rowFactor=A[state.rowIndex][state.rowIndex];}
+  if(state.rowMode){state.rowIndex=Number($('row-index').value);state.rowFactor=A[state.rowIndex][state.rowIndex];}
   return true;
 }
 function applyMatrix(reclassify=true){
   state.vector=unitVector(state.dim);state.rowBase=identity(state.dim);
   state.target=multiply(state.matrix,state.vector);state.targetRank=rank(state.matrix);if(reclassify)state.lesson=classify(state.matrix,state.rowMode?'scale':state.lesson);
-  state.rowMode=state.lesson==='scale'&&isScale(state.matrix)&&state.matrix.every(function(row,i){return row[i]!==0;});
+  state.rowMode=state.lesson==='scale'&&isScale(state.matrix);
   if(state.rowIndex>=state.dim)state.rowIndex=0;
   if(state.rowMode){state.rowFactor=state.matrix[state.rowIndex][state.rowIndex];setFactorFields(state.rowFactor,true);}
   if(matrixInputs.length===state.dim*state.dim)matrixInputs.forEach(function(input,index){const x=state.matrix[Math.floor(index/state.dim)][index%state.dim];if(parseNumber(input.value)!==x)input.value=String(x);});
@@ -648,7 +647,7 @@ function applyMatrix(reclassify=true){
   state.animation=state.rowMode?'row':isRotation(state.matrix)?'rotation':'linear';state.quaternion=state.dim===3&&state.animation==='rotation'?matrixToQuaternion(state.matrix):null;
   syncRotationUI();
   state.dirty=false;state.pending=null;state.viewMode='result';state.sliderEditing=false;state.phase=2;state.progress=1;state.current=copyMatrix(state.matrix);$('error').textContent='';$('input-status').textContent='目标结果已更新';$('apply').hidden=true;$('apply-label').textContent='应用精确输入';
-  $('det-value').textContent=fmt(det(state.matrix));$('result').textContent=tuple(state.target);$('type-badge').textContent=state.rowMode?'行倍乘 · R'+(state.rowIndex+1)+' ← '+fmt(state.rowFactor)+'R'+(state.rowIndex+1):state.lesson==='custom'?'自定义 / 复合变换':names[state.lesson]+'变换';
+  $('det-value').textContent=fmt(det(state.matrix));$('result').textContent=tuple(state.target);$('type-badge').textContent=state.rowMode?(state.targetRank<state.dim?'退化缩放':'行缩放')+' · R'+(state.rowIndex+1)+' ← '+fmt(state.rowFactor)+'R'+(state.rowIndex+1):state.lesson==='custom'?'自定义 / 复合变换':names[state.lesson]+'变换';
   document.querySelectorAll('[data-lesson]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lesson===state.lesson));});
   $('row-operation').hidden=!state.rowMode;$('matrix-input-title').textContent='目标矩阵';
   const legend=document.querySelector('.legend-item:last-child');if(legend&&legend.lastChild)legend.lastChild.nodeValue='固定初始 e₁';
@@ -757,13 +756,13 @@ function syncModelSliders(){
   $('data-slider-value').dataset.sign=value!==null&&value<0?'negative':'positive';
   $('data-slider-min').textContent=$('data-slider').min;$('data-slider-max').textContent='+'+$('data-slider').max;
   $('data-slider').setAttribute('aria-valuetext',value===null?'当前输入未完成':String(value));
-  const typed=parseNumber($('row-factor').value),k=typed===null||typed===0?state.rowFactor:typed;
+  const typed=parseNumber($('row-factor').value),k=typed===null?state.rowFactor:typed;
   setRangeValue($('row-factor-range'),k);
   const fraction=Array.from($('row-factor-choice').options).find(function(option){return option.value.includes('/')&&parseNumber(option.value)===k;});
   $('row-factor-output').textContent='k = '+(fraction?(k>0?'+':'−')+fraction.value.replace('-',''):signedValue(k));$('row-factor-output').dataset.sign=k<0?'negative':'positive';
   document.querySelectorAll('#fraction-presets [data-fraction]').forEach(function(button){button.setAttribute('aria-pressed',String(close(Math.abs(k),parseNumber(button.dataset.factor),1e-12)));});document.querySelector('[data-factor-sign]').setAttribute('aria-pressed',String(k<0));
   $('row-factor-min').textContent=$('row-factor-range').min;$('row-factor-max').textContent='+'+$('row-factor-range').max;
-  $('row-factor-range').setAttribute('aria-valuetext','非零倍数 k = '+k);
+  $('row-factor-range').setAttribute('aria-valuetext','缩放倍数 k = '+k);
   syncPrimarySliders();
 }
 function ensureFrameMatrix(){
@@ -809,7 +808,7 @@ function updateInputMeaning(){
   if(state.rowMode){
     const k=parseNumber($('row-factor').value);
     let text='从 I 的第 '+(row+1)+' 行出发，目标倍数为 '+(k===null?'k':fmt(k))+'。';
-    if(k!==null&&k!==0)text+=' 目标 '+axis[row]+' 方向系数直接设为 '+fmt(k)+'，其他目标行保留已设定值。';
+    if(k!==null)text+=' 目标 '+axis[row]+' 方向系数直接设为 '+fmt(k)+'，其他目标行保留已设定值。';
     $('row-operation-hint').textContent=text;
     $('matrix-meaning').textContent='这里拖动的是变换后的目标矩阵 M。起点始终为 I；k 与所选目标对角元素同步，重复拖动设置绝对目标值。';
   }else if(focus){
@@ -827,7 +826,7 @@ function rotationSymbolicMarkup(dim,axis){
 }
 function renderProcess(){
   $('process-pending').hidden=!state.dirty;
-  if(state.dirty&&!state.pending){$('process-body').innerHTML='<p class="process-intro">请补全有效的矩阵、向量'+(state.rowMode?'和非零倍数 k':'')+'。画面保留上一次已应用的状态，避免把未完成的输入当作结果。</p>';return;}
+  if(state.dirty&&!state.pending){$('process-body').innerHTML='<p class="process-intro">请补全有效的矩阵、向量'+(state.rowMode?'和倍数 k':'')+'。画面保留上一次已应用的状态，避免把未完成的输入当作结果。</p>';return;}
   const data=processData(),A=data.base,B=data.matrix,v=data.vector,axis=['x','y','z'],sub=['₁','₂','₃'];
   const rotation=!state.dirty&&matchingRotationIntent();
   if(rotation){
@@ -836,15 +835,15 @@ function renderProcess(){
     $('process-body').innerHTML='<p class="process-intro">θ = <strong>'+signedValue(rotation.degrees)+'°</strong> · '+direction+'。从 I 出发，角度决定矩阵中的 sin 与 cos。</p><div class="rotation-derivation"><div class="rotation-symbolic"><span class="math-symbol">M =</span>'+rotationSymbolicMarkup(state.dim,rotation.axis)+'</div><div class="rotation-evaluation"><strong>cos θ = '+c+'　sin θ = '+s+'</strong><div class="coordinate-rule">固定 e₁ = '+tuple(v)+'<br>目标 <strong>Me₁ = '+tuple(target)+'</strong></div></div></div>';
     return;
   }
-  if(state.rowMode&&isScale(B)&&B.every(function(row,i){return row[i]!==0;})){
+  if(state.rowMode&&isScale(B)){
     const i=data.row,k=B[i][i],E=copyMatrix(B),before=unitVector(state.dim),after=multiply(B,before);
-    const single=B.every(function(row,j){return j===i||row[j]===1;}),symbol=single?'E':'D';
+    const single=B.every(function(row,j){return j===i||row[j]===1;}),degenerate=B.some(function(row,j){return row[j]===0;}),elementary=single&&!degenerate,symbol=elementary?'E':'D';
     $('process-mode').textContent='固定单位矩阵 I → 变换后的目标矩阵 M';
-    const boxes=[[single?'初等倍乘矩阵 E':'组合缩放矩阵 D',E],['固定起点：单位矩阵 I',identity(state.dim)],['目标矩阵 M = '+symbol+'I',B]];
+    const boxes=[[degenerate?'退化缩放矩阵 D':elementary?'初等倍乘矩阵 E':'组合缩放矩阵 D',E],['固定起点：单位矩阵 I',identity(state.dim)],['目标矩阵 M = '+symbol+'I',B]];
     const matrices=boxes.map(function(box,index){return (index?'<div class="walkthrough-sign">'+(index===1?'×':'=')+'</div>':'')+'<div class="walkthrough-box"><div class="walkthrough-title">'+box[0]+'</div>'+matrixMarkup(box[1],i)+'</div>';}).join('');
     const terms=A[i].map(function(x,j){return '<span>a'+sub[i]+sub[j]+': '+fmt(x)+' × ('+fmt(k)+') = '+fmt(B[i][j])+'</span>';}).join('');
     const position=axis.slice(0,state.dim).map(function(name,j){return j===i?'<strong>'+name+'：'+fmt(before[j])+' × ('+fmt(k)+') = '+fmt(after[j])+'</strong>':name+'：'+fmt(before[j])+' → '+fmt(after[j])+(before[j]===after[j]?'（不变）':'（其他已设目标）');}).join('　');
-    $('process-body').innerHTML='<p class="process-intro">初始矩阵始终为 <strong>I</strong>。滑块设置变换后的目标行：第 '+(i+1)+' 行为 <strong>'+fmt(k)+' × I 的第 '+(i+1)+' 行</strong>。目标 '+axis[i]+' 方向'+(Math.abs(k)>1?'拉伸':Math.abs(k)<1?'压缩':'保持长度')+(k<0?'并反向':'')+'。'+(!single?'其他已设置的方向系数组合成缩放矩阵 D。':'')+'</p><div class="matrix-walkthrough">'+matrices+'</div><div class="row-arithmetic">'+terms+'</div><div class="coordinate-rule">固定 e₁ = '+tuple(before)+'　→　<strong>目标 Me₁ = '+tuple(after)+'</strong><br>'+position+'</div><p class="process-footnote">每个非零行倍乘都从 I 对应行设置目标，不在上一次结果上累乘。'+(k<0?'负倍数的连续动画会经过压平的中间画面；这是几何过渡，并非每个中间帧都是合法的非零行倍乘。':'')+'</p>';
+    $('process-body').innerHTML='<p class="process-intro">初始矩阵始终为 <strong>I</strong>。滑块设置变换后的目标行：第 '+(i+1)+' 行为 <strong>'+fmt(k)+' × I 的第 '+(i+1)+' 行</strong>。目标 '+axis[i]+' 方向'+(k===0?'压至 0（降维）':Math.abs(k)>1?'拉伸':Math.abs(k)<1?'压缩':'保持长度')+(k<0?'并反向':'')+'。'+(!single?'其他已设置的方向系数组合成缩放矩阵 D。':'')+'</p><div class="matrix-walkthrough">'+matrices+'</div><div class="row-arithmetic">'+terms+'</div><div class="coordinate-rule">固定 e₁ = '+tuple(before)+'　→　<strong>目标 Me₁ = '+tuple(after)+'</strong><br>'+position+'</div><p class="process-footnote">每个方向都从 I 对应行设置目标，不在上一次结果上累乘。'+(degenerate?'零方向系数产生退化缩放，不是可逆的初等行变换。':k<0?'负倍数的连续动画会经过压平的中间画面；这是几何过渡，并非每个中间帧都是合法的非零行倍乘。':'')+'</p>';
   }else{
     $('process-mode').textContent='先看基向量去向，再看输出坐标的计算';
     const bases=B[0].map(function(_,j){return '<div class="basis-item">固定 e'+sub[j]+' → 目标 Me'+sub[j]+' = '+tuple(B.map(function(row){return row[j];}))+'</div>';}).join('');
@@ -887,13 +886,13 @@ function updateInsights(){
     $('insight-title-2').textContent='目标行列式 = 各方向系数之积';
     $('insight-2').textContent='目标 det(M) = '+fmt(det(state.matrix))+'，单位图形的'+measure+'变为 '+fmt(Math.abs(det(state.matrix)))+' 倍。负系数使对应方向反向。';
     $('insight-title-3').textContent='单位矩阵始终固定';
-    $('insight-3').textContent='目标对角元素为 2，就是从单位长度 1 变为 2。所有目标系数非零时矩阵可逆；k 控件会跳过 0。';
+    $('insight-3').textContent=state.targetRank<n?'当前秩为 '+state.targetRank+'，零系数使对应坐标方向消失。将系数调回非零值可恢复该方向。':'目标对角元素为 2，就是从单位长度 1 变为 2。将任一方向系数设为 0，可观察降维。';
     $('animation-note').textContent='从固定 I 出发，当前矩阵 M(t) = (1−t)I + tM。当前所选方向系数为 1+t(k−1)，最终到达目标矩阵 M。'+(state.matrix.some(function(row,j){return row[j]<0;})?'负目标系数的连续形变会经过奇异中间矩阵，这只是动画过渡。':'');
     return;
   }
   const content={
     rotation:['方向改变，长度不变','纯旋转保持向量长度和向量间的夹角。'+(n===3?'三维正向旋转遵循右手定则：拇指指向旋转轴正方向，四指弯曲方向为正向。':'观察彩色向量绕原点运动，而不是缩短后再伸长。'),'试着观察','把播放暂停在任意时刻，对照原向量和当前向量的长度。三维时拖动场景，从不同角度观察。'],
-    scale:['沿不同方向伸缩','非零对角矩阵表示沿坐标方向伸缩。正数控制伸缩，负数还会反向。','试着操作行倍乘','点击缩放卡片，选择一行和非零倍数 k，对照 E × I = M 的逐项计算与图形变化。'],
+    scale:['沿不同方向伸缩','对角矩阵控制各坐标方向：正数伸缩，负数还会反向，零使该方向消失。','试着操作行倍乘','点击缩放卡片，选择一行和倍数 k，对照 E × I = M 的逐项计算与图形变化。'],
     shear:['形状倾斜，测度保持','标准剪切让一个坐标随另一个坐标成比例移动。角度和长度可以改变，但'+measure+'保持不变。','试着修改非对角元素','保持对角线为 1，只改变一个非对角元素。观察平行边与'+measure+'，而不只看形状。'],
     custom:['由矩阵决定的空间变化','自定义矩阵可能组合旋转、伸缩、剪切或反射。观察矩阵的每一列，它们正是标准基向量的目标坐标。','关注基向量与数值','每一帧都显示当前坐标与当前秩。可暂停动画，比较原图与目标矩阵作用后的图形。']
   }[kind];
@@ -1022,14 +1021,14 @@ $('rotation-degrees').addEventListener('change',finishModelSlider);$('rotation-d
 $('row-index').addEventListener('change',function(){
   state.rowIndex=Number(this.value);state.matrixSliderRow=state.rowIndex;
   const candidate=draftData(),A=candidate?candidate.matrix:state.matrix,k=A[state.rowIndex][state.rowIndex];
-  if(k!==0){state.rowFactor=k;setFactorFields(k,true);}syncModelSliders();updateInputMeaning();renderProcess();draw();
+  state.rowFactor=k;setFactorFields(k,true);syncModelSliders();updateInputMeaning();renderProcess();draw();
 });
 $('row-factor-choice').addEventListener('change',function(){
   if(this.value==='custom'){$('row-custom-factor').hidden=false;$('row-factor').focus();return;}
   $('row-factor').value=this.value;$('row-custom-factor').hidden=true;markDirty.call(this);
 });
 $('row-factor').addEventListener('input',markDirty);
-$('controls').addEventListener('click',function(event){const button=event.target.closest('button[data-factor],button[data-factor-sign]');if(!button||!state.rowMode)return;let k=button.dataset.factorSign?-state.rowFactor:parseNumber(button.dataset.factor);if(k===null||k===0)return;if(button.dataset.fraction&&state.rowFactor<0)k=-k;setFactorFields(k,true);if(commitLiveSlider($('row-factor')))displayTargetResult();});
+$('controls').addEventListener('click',function(event){const button=event.target.closest('button[data-factor],button[data-factor-sign]');if(!button||!state.rowMode)return;let k=button.dataset.factorSign?-state.rowFactor:parseNumber(button.dataset.factor);if(k===null)return;if(button.dataset.fraction&&state.rowFactor<0)k=-k;setFactorFields(k,true);if(commitLiveSlider($('row-factor')))displayTargetResult();});
 $('data-target').addEventListener('change',function(){
   selectPrimaryTarget(this.value);
 });
@@ -1039,7 +1038,7 @@ $('data-slider').addEventListener('input',function(){
 $('data-slider').addEventListener('change',finishModelSlider);
 $('data-slider').addEventListener('pointercancel',finishModelSlider);
 $('row-factor-range').addEventListener('input',function(){
-  let k=Math.round(Number(this.value)*20)/20;if(k===0)k=state.rowFactor<0?-.05:.05;
+  const k=Math.round(Number(this.value)*20)/20;
   setFactorFields(k,true);commitLiveSlider($('row-factor'));setFactorFields(k,true);
 });
 $('row-factor-range').addEventListener('change',finishModelSlider);
